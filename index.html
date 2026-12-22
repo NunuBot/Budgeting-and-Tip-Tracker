@@ -7,8 +7,8 @@
   <meta name="description" content="Envelope budgeting and tip tracker for variable income with Safe-to-Spend, proportional Waterfall Auto-Fund, and real $/hr tracking." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Budget &amp; Tips" />
-  <link rel="manifest" href="/Budgeting-and-Tip-Tracker/manifest.json?v=3" />
+  <meta name="apple-mobile-web-app-title" content="Budget Tips" />
+  <link rel="manifest" href="/Budgeting-and-Tip-Tracker/manifest.json?v=4" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Budgeting and Tip Tracker</title>
@@ -654,7 +654,7 @@
           <input id="shift-autofund-check" type="checkbox" checked class="mt-0.5 accent-ember-500 w-4 h-4 rounded" />
           <div class="text-xs">
             <span class="font-semibold text-white block">Open Waterfall Auto-Fund after saving</span>
-            <span class="text-gray-400">Urgent bills (≤3d) first, proportional split by need &amp; due date, then up to 33% next-month buffer (≤5d to due).</span>
+            <span class="text-gray-400">Urgent bills (≤3d) first, remaining bills proportionally, 33% next-month buffer (≤5d), then Goals last.</span>
           </div>
         </label>
 
@@ -792,12 +792,12 @@
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div id="env-target-grid" class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-gray-400 mb-1">Monthly Target ($)</label>
+            <label id="env-target-label" class="block text-xs font-medium text-gray-400 mb-1">Monthly Target ($)</label>
             <input id="env-target" type="number" step="0.01" min="1" placeholder="1200" required class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white tabular-nums focus:outline-none focus:border-ember-500" />
           </div>
-          <div>
+          <div id="env-dueday-wrap">
             <label class="block text-xs font-medium text-gray-400 mb-1">Due Day of Month (1–31)</label>
             <input id="env-dueday" type="number" min="1" max="31" placeholder="1" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white tabular-nums focus:outline-none focus:border-ember-500" />
           </div>
@@ -820,7 +820,7 @@
           </div>
           <div>
             <h3 class="text-base font-bold text-white">Waterfall Auto-Fund</h3>
-            <p class="text-xs text-gray-400">Urgent (≤3d) first, proportional by need &amp; due date, then 33% next-month buffer (≤5d to due)</p>
+            <p class="text-xs text-gray-400">Urgent bills (≤3d) → bills proportionally → 33% next-month buffer (≤5d) → Goals last</p>
           </div>
         </div>
         <button data-close-modal="modal-autofund" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-obsidian-800">
@@ -873,7 +873,7 @@
   <div id="modal-settings" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-obsidian-900 border border-obsidian-700 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
       <div class="p-5 border-b border-obsidian-700 flex items-center justify-between sticky top-0 bg-obsidian-900 z-10">
-        <h3 class="text-base font-bold text-white">Settings &amp; Backup</h3>
+        <div class="flex items-center gap-2"><h3 class="text-base font-bold text-white">Settings &amp; Backup</h3><span id="settings-version-badge" class="px-2 py-0.5 rounded-md bg-ember-500/15 border border-ember-500/30 text-ember-400 text-[11px] font-bold tabular-nums">v1.4</span></div>
         <button data-close-modal="modal-settings" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-obsidian-800">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -975,6 +975,11 @@
           </div>
         </div>
 
+        <div class="pt-3 border-t border-obsidian-700/60 flex items-center justify-between text-[11px] text-gray-500">
+          <span>Budgeting and Tip Tracker</span>
+          <span id="settings-version-footer" class="font-semibold text-gray-400 tabular-nums">Version v1.4</span>
+        </div>
+
       </div>
     </div>
   </div>
@@ -986,6 +991,7 @@
     (function () {
       'use strict';
 
+      const APP_VERSION = 'v1.4';
       const STORAGE_KEY = 'budgeting_tip_tracker_v4';
 
       // ---------- Utilities ----------
@@ -1270,13 +1276,7 @@
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.setAttribute('data-accent', accent);
         document.documentElement.classList.toggle('dark', theme !== 'light');
-        const themeColors = {
-          obsidian: '#0d0e11',
-          midnight: '#0b1120',
-          charcoal: '#161618',
-          plum: '#16101f',
-          light: '#f4f6f9',
-        };
+        const themeColors = { obsidian: '#0d0e11', midnight: '#0b1120', charcoal: '#161618', plum: '#16101f', light: '#f4f6f9' };
         const metaTheme = document.getElementById('meta-theme-color');
         if (metaTheme) metaTheme.setAttribute('content', themeColors[theme] || '#0d0e11');
       }
@@ -1454,13 +1454,19 @@
         return { bestDay: bestIdx >= 0 ? dayNames[bestIdx] : '—', bestRate };
       }
 
-      // Per-day amount needed (current month, or 33% next-month buffer within 5 days of due date)
+      // Per-day amount needed for Expenses (Goals have no per-day or monthly pace)
       function calcPerDayInfo(env) {
         const target = Number(env.target) || 0;
         const funded = Number(env.funded) || 0;
+        if (env.type === 'goal') {
+          if (funded < target - 0.009) {
+            return { mode: 'goal_active', remaining: target - funded, perDay: null };
+          }
+          return { mode: 'complete', remaining: 0, perDay: null };
+        }
         if (funded < target - 0.009) {
           const remaining = target - funded;
-          const days = env.type === 'expense' ? Math.max(1, daysUntilDueDay(env.dueDay)) : 30;
+          const days = Math.max(1, daysUntilDueDay(env.dueDay));
           return { mode: 'current', remaining, perDay: remaining / days };
         }
         if (env.type === 'expense') {
@@ -1496,6 +1502,9 @@
 
       function sortEnvelopesForWaterfall(list) {
         return [...list].sort((a, b) => {
+          const aIsGoal = a.type === 'goal' ? 1 : 0;
+          const bIsGoal = b.type === 'goal' ? 1 : 0;
+          if (aIsGoal !== bIsGoal) return aIsGoal - bIsGoal;
           const aUrgent = isDueSoon(a) ? 0 : 1;
           const bUrgent = isDueSoon(b) ? 0 : 1;
           if (aUrgent !== bUrgent) return aUrgent - bUrgent;
@@ -1613,14 +1622,14 @@
           }
         );
 
-        // Pass 2: All remaining current-month envelopes & goals (proportional by need / daysLeft)
+        // Pass 2: All remaining current-month Expense bills (proportional by need / daysLeft)
         runBucket(
-          sorted.filter((e) => !isDueSoon(e)),
+          sorted.filter((e) => e.type === 'expense' && !isDueSoon(e)),
           {
             urgentFlag: false,
             isNextMonthFlag: false,
             capFn: (e) => Number(e.target) || 0,
-            daysFn: (e) => (e.type === 'expense' && e.dueDay ? Math.max(1, daysUntilDueDay(e.dueDay)) : 30),
+            daysFn: (e) => (e.dueDay ? Math.max(1, daysUntilDueDay(e.dueDay)) : 30),
           }
         );
 
@@ -1632,6 +1641,17 @@
             isNextMonthFlag: true,
             capFn: (e) => (Number(e.target) || 0) + getNextMonthCap(e),
             daysFn: (e) => Math.max(1, daysUntilDueDay(e.dueDay)),
+          }
+        );
+
+        // Pass 4: Goals fill LAST, only after all expenses & eligible next-month buffers are completely covered
+        runBucket(
+          sorted.filter((e) => e.type === 'goal'),
+          {
+            urgentFlag: false,
+            isNextMonthFlag: false,
+            capFn: (e) => Number(e.target) || 0,
+            daysFn: () => 1,
           }
         );
 
@@ -1871,7 +1891,7 @@
             const info = calcPerDayInfo(env);
             const pct = env.target > 0 ? Math.min(100, Math.round((env.funded / env.target) * 100)) : 100;
             const urgent = isDueSoon(env);
-            const isFull = info.mode !== 'current';
+            const isFull = info.mode !== 'current' && info.mode !== 'goal_active';
             // Accent bars restored (orange by default, rose if urgent <=3d, emerald when 100% funded)
             const barColor = isFull ? 'bg-emerald-500' : urgent ? 'bg-rose-500' : 'bg-ember-500';
             const dotColor = urgent ? 'bg-rose-500' : env.type === 'expense' ? 'bg-ember-500' : 'bg-emerald-400';
@@ -1879,8 +1899,12 @@
             let badge = '';
             if (info.mode === 'complete_buffer') {
               badge = `<span class="text-[11px] font-semibold text-emerald-400">Funded (+33% Next Mo)</span>`;
-            } else if (info.mode === 'complete' || info.mode === 'covered') {
+            } else if (info.mode === 'complete') {
+              badge = `<span class="text-[11px] font-semibold text-emerald-400">${env.type === 'goal' ? 'Goal Reached' : '100% Funded'}</span>`;
+            } else if (info.mode === 'covered') {
               badge = `<span class="text-[11px] font-semibold text-emerald-400">100% Funded</span>`;
+            } else if (info.mode === 'goal_active') {
+              badge = `<span class="text-[11px] font-semibold text-gray-400 tabular-nums">${pct}% saved</span>`;
             } else if (info.mode === 'next_month') {
               badge = `<span class="text-[11px] font-semibold text-ember-400 tabular-nums">Next mo (33%): ${fmt(info.nextFunded)} / ${fmt(info.nextCap)}</span>`;
             } else if (urgent) {
@@ -1889,7 +1913,7 @@
               badge = `<span class="text-[11px] font-semibold text-emerald-400 tabular-nums">${fmt(info.perDay)}/day needed</span>`;
             }
 
-            const dueText = env.type === 'expense' && env.dueDay ? `Due ${env.dueDay}${ordinal(env.dueDay)}` : 'Goal / Buffer';
+            const dueText = env.type === 'expense' && env.dueDay ? `Due ${env.dueDay}${ordinal(env.dueDay)}` : 'Goal';
             const showNextBar = (info.mode === 'next_month' || info.mode === 'complete_buffer' || (info.mode === 'covered' && info.nextFunded > 0.009)) && info.nextCap > 0;
             const nextMonthBar = showNextBar
               ? `<div class="w-full h-1 rounded-full bg-obsidian-800 overflow-hidden mt-1" title="Next month 33% buffer progress"><div class="h-full bg-ember-400 rounded-full" style="width:${Math.min(100, Math.round((info.nextFunded / info.nextCap) * 100))}%"></div></div>`
@@ -1913,7 +1937,7 @@
                 </div>
                 <div class="flex items-center justify-between text-xs text-gray-400 tabular-nums">
                   <span><strong class="text-emerald-400">${fmt(env.funded)}</strong> of ${fmt(env.target)}</span>
-                  <span>${info.mode === 'current' ? `${fmt(info.remaining)} left` : info.mode === 'next_month' ? `Next mo: ${fmt(info.remaining)} left` : info.mode === 'covered' && info.opensInDays > 0 ? `Next mo in ${info.opensInDays}d` : '100%'}</span>
+                  <span>${(info.mode === 'current' || info.mode === 'goal_active') ? `${fmt(info.remaining)} left` : info.mode === 'next_month' ? `Next mo: ${fmt(info.remaining)} left` : info.mode === 'covered' && info.opensInDays > 0 ? `Next mo in ${info.opensInDays}d` : '100%'}</span>
                 </div>
               </div>
             `;
@@ -1934,10 +1958,10 @@
         const pct = env.target > 0 ? Math.min(100, Math.round((env.funded / env.target) * 100)) : 100;
         const urgent = isDueSoon(env);
         const daysLeft = env.type === 'expense' && env.dueDay ? daysUntilDueDay(env.dueDay) : null;
-        const dueLabel = env.type === 'expense' && env.dueDay ? `Due ${env.dueDay}${ordinal(env.dueDay)} (${daysLeft}d)` : 'Flexible Target';
+        const dueLabel = env.type === 'expense' && env.dueDay ? `Due ${env.dueDay}${ordinal(env.dueDay)} (${daysLeft}d)` : 'Fills after bills';
 
         // Accent bars restored (orange gradient while filling, rose if urgent <=3d, emerald when 100% covered)
-        const barCls = info.mode !== 'current'
+        const barCls = (info.mode !== 'current' && info.mode !== 'goal_active')
           ? 'bg-emerald-500'
           : urgent
             ? 'bg-rose-500'
@@ -1947,9 +1971,11 @@
         if (info.mode === 'complete_buffer') {
           statusLine = `<span class="text-emerald-400 font-semibold">Funded (+33% Next Mo Buffer)</span>`;
         } else if (info.mode === 'complete') {
-          statusLine = `<span class="text-emerald-400 font-semibold">100% Funded</span>`;
+          statusLine = `<span class="text-emerald-400 font-semibold">${env.type === 'goal' ? 'Goal Reached' : '100% Funded'}</span>`;
         } else if (info.mode === 'covered') {
           statusLine = `<span class="text-emerald-400 font-semibold">100% Funded${info.opensInDays > 0 ? ` · Next mo opens in ${info.opensInDays}d` : ''}</span>`;
+        } else if (info.mode === 'goal_active') {
+          statusLine = `<span class="text-emerald-400 font-semibold">${fmt(info.remaining)} left to goal</span>`;
         } else if (info.mode === 'next_month') {
           statusLine = `<span class="text-ember-400 font-semibold">This mo covered · Next mo ${fmt(info.remaining)} left (33% cap)</span>`;
         } else if (urgent) {
@@ -1999,7 +2025,7 @@
               <div class="space-y-1.5">
                 <div class="flex items-baseline justify-between tabular-nums">
                   <span class="text-2xl font-extrabold text-emerald-400">${fmt(env.funded)}</span>
-                  <span class="text-xs text-gray-400">of ${fmt(env.target)}/mo</span>
+                  <span class="text-xs text-gray-400">${env.type === 'expense' ? `of ${fmt(env.target)}/mo` : `of ${fmt(env.target)} goal`}</span>
                 </div>
                 <div class="w-full h-2.5 rounded-full bg-obsidian-950 border border-obsidian-700/70 overflow-hidden">
                   <div class="h-full rounded-full transition-all duration-300 ${barCls}" style="width:${pct}%"></div>
@@ -2476,6 +2502,19 @@
           .map((g) => `<option value="${escapeHTML(g)}"></option>`).join('');
       }
 
+      function syncEnvelopeModalFields() {
+        const isGoal = document.getElementById('env-type').value === 'goal';
+        const targetLabel = document.getElementById('env-target-label');
+        const targetInput = document.getElementById('env-target');
+        const dueWrap = document.getElementById('env-dueday-wrap');
+        const targetGrid = document.getElementById('env-target-grid');
+        if (targetLabel) targetLabel.textContent = isGoal ? 'Goal Target ($)' : 'Monthly Target ($)';
+        if (targetInput) targetInput.placeholder = isGoal ? '500' : '1200';
+        if (dueWrap) dueWrap.classList.toggle('hidden', isGoal);
+        if (targetGrid) targetGrid.className = isGoal ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-2 gap-3';
+        if (isGoal) document.getElementById('env-dueday').value = '';
+      }
+
       function openEnvelopeModal(editId = '') {
         refreshGroupDatalist();
         document.getElementById('env-edit-id').value = editId;
@@ -2498,6 +2537,7 @@
           document.getElementById('env-target').value = '';
           document.getElementById('env-dueday').value = '1';
         }
+        syncEnvelopeModalFields();
         openModal('modal-envelope');
       }
 
@@ -2565,6 +2605,10 @@
         document.getElementById('set-show-goal').checked = !!state.settings.showHourlyGoal;
         document.getElementById('set-goal-input-wrap').classList.toggle('hidden', !state.settings.showHourlyGoal);
         document.getElementById('set-local-autobackup').checked = !!state.settings.localAutoBackup;
+        const vBadge = document.getElementById('settings-version-badge');
+        const vFooter = document.getElementById('settings-version-footer');
+        if (vBadge) vBadge.textContent = APP_VERSION;
+        if (vFooter) vFooter.textContent = `Version ${APP_VERSION}`;
         renderSettingsPickers();
         updateLocalBackupUI();
         openModal('modal-settings');
@@ -2871,6 +2915,14 @@
           showToast(`Moved ${fmt(amt)} to ${getEnvelopeName(toId)}.`);
         });
 
+        // Envelope Type toggle (hide monthly due day & change target label for Goals)
+        document.getElementById('env-type').addEventListener('change', () => {
+          if (document.getElementById('env-type').value === 'goal') {
+            document.getElementById('env-priority').value = '3';
+          }
+          syncEnvelopeModalFields();
+        });
+
         // Submit Envelope
         document.getElementById('form-envelope').addEventListener('submit', (e) => {
           e.preventDefault();
@@ -3110,9 +3162,7 @@
         installBtn.addEventListener('click', async () => {
           if (!deferredInstallPrompt) return;
           deferredInstallPrompt.prompt();
-          try {
-            await deferredInstallPrompt.userChoice;
-          } catch (e) { /* ignore */ }
+          try { await deferredInstallPrompt.userChoice; } catch (e) {}
           deferredInstallPrompt = null;
           installBtn.classList.add('hidden');
         });
@@ -3126,7 +3176,7 @@
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/Budgeting-and-Tip-Tracker/sw.js?v=3', { scope: '/Budgeting-and-Tip-Tracker/' }).catch(() => {});
+          navigator.serviceWorker.register('/Budgeting-and-Tip-Tracker/sw.js?v=4', { scope: '/Budgeting-and-Tip-Tracker/' }).catch(() => {});
         });
       }
     })();
