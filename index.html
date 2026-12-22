@@ -2,16 +2,13 @@
 <html lang="en" class="dark" data-theme="obsidian" data-accent="orange">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d0e11" id="meta-theme-color" />
-  <meta name="description" content="Envelope budgeting and tip tracker for variable income with Safe-to-Spend, proportional Waterfall Auto-Fund, and real $/hr tracking." />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budgeting and Tip Tracker</title>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Budget Tips" />
-  <link rel="manifest" href="/Budgeting-and-Tip-Tracker/manifest.json?v=6" />
+  <link rel="manifest" href="/Budgeting-and-Tip-Tracker/manifest.json?v=11" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Budgeting and Tip Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -302,6 +299,9 @@
             <button id="btn-hero-shift" class="px-4 py-2.5 rounded-xl bg-ember-500 hover:bg-ember-600 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2 shadow-lg shadow-ember-500/20">
               <i data-lucide="plus-circle" class="w-4 h-4"></i> Log Shift
             </button>
+            <button id="btn-hero-income" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-emerald-500/40 text-emerald-300 text-sm font-semibold transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i> Add Cash
+            </button>
             <button id="btn-hero-spend" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-gray-100 text-sm font-semibold transition-colors flex items-center justify-center gap-2">
               <i data-lucide="credit-card" class="w-4 h-4 text-ember-400"></i> Spend
             </button>
@@ -316,10 +316,13 @@
 
         <!-- Balance Breakdown Strip -->
         <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-5 border-t border-obsidian-700/80">
-          <div class="bg-obsidian-950/60 rounded-xl p-3 border border-obsidian-700/60">
-            <div class="text-xs text-gray-400">Total Balance</div>
+          <button type="button" id="btn-hero-reconcile" class="text-left bg-obsidian-950/60 hover:bg-obsidian-900/90 rounded-xl p-3 border border-obsidian-700/60 hover:border-ember-500/50 transition-colors group">
+            <div class="flex items-center justify-between gap-2 text-xs text-gray-400">
+              <span>Total Balance</span>
+              <span class="text-[10px] font-semibold text-ember-400 flex items-center gap-0.5 opacity-80 group-hover:opacity-100"><i data-lucide="sliders-horizontal" class="w-3 h-3"></i> Adjust</span>
+            </div>
             <div class="text-lg font-bold text-emerald-400 tabular-nums mt-0.5" id="hero-total-balance">$0.00</div>
-          </div>
+          </button>
           <div class="bg-obsidian-950/60 rounded-xl p-3 border border-obsidian-700/60">
             <div class="text-xs text-gray-400">Set Aside in Expenses</div>
             <div class="text-lg font-bold text-emerald-400 tabular-nums mt-0.5" id="hero-in-expenses">$0.00</div>
@@ -374,6 +377,7 @@
             <span class="text-xs px-2.5 py-0.5 rounded-full bg-obsidian-950 border border-obsidian-700 text-gray-300 tabular-nums">
               Total Left: <strong class="text-white" id="overview-total-left">$0.00</strong>
             </span>
+            <span id="overview-shifts-left" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-ember-500/15 border border-ember-500/35 text-ember-300 font-semibold tabular-nums"></span>
           </div>
           <button data-goto-tab="envelopes" class="text-xs font-semibold text-ember-400 hover:text-ember-300 flex items-center gap-1">
             Manage all <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
@@ -388,6 +392,9 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <h1 class="text-2xl font-extrabold text-white tracking-tight">Expenses &amp; Goals</h1>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-env-sweep-surplus" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-gray-200 text-sm font-semibold transition-colors flex items-center gap-1.5">
+            <i data-lucide="recycle" class="w-4 h-4 text-emerald-400"></i> Sweep Surplus
+          </button>
           <button id="btn-env-autofund" class="px-3.5 py-2 rounded-xl bg-ember-500/15 hover:bg-ember-500/25 border border-ember-500/40 text-ember-300 text-sm font-semibold transition-colors flex items-center gap-1.5">
             <i data-lucide="zap" class="w-4 h-4"></i> Waterfall Auto-Fund
           </button>
@@ -415,6 +422,17 @@
           <span class="text-gray-400">Total Funded: <strong class="text-emerald-400 tabular-nums" id="env-bar-funded">$0.00</strong></span>
           <span class="text-gray-400">Total Left: <strong class="text-white tabular-nums" id="env-bar-needed">$0.00</strong></span>
         </div>
+      </div>
+
+      <!-- Next 14 Days Upcoming Bills Strip -->
+      <div id="env-upcoming-strip" class="hidden card-surface rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ember-400">
+            <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i> Due in Next 14 Days
+          </div>
+          <span id="env-upcoming-total" class="text-xs font-semibold text-gray-300 tabular-nums"></span>
+        </div>
+        <div id="env-upcoming-list" class="flex flex-wrap gap-2"></div>
       </div>
 
       <!-- Envelope Container -->
@@ -467,6 +485,61 @@
           <div class="text-xs text-gray-400">Card / POS Tips</div>
           <div class="text-2xl font-extrabold text-emerald-400 tabular-nums mt-1" id="tip-kpi-card">$0.00</div>
           <div class="text-[11px] text-gray-400 mt-0.5" id="tip-kpi-tipout">Tip-out: $0.00</div>
+        </div>
+      </div>
+
+      <!-- Year-to-Date Tax Summary Strip -->
+      <div id="tip-ytd-strip" class="card-surface rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-white" id="ytd-year-label">2026 Year-to-Date</div>
+            <div class="text-[11px] text-gray-400" id="ytd-shifts-hrs">0 shifts · 0.0 hrs</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 tabular-nums">
+          <div>
+            <div class="text-[11px] text-gray-400">Base Pay</div>
+            <div class="text-sm font-bold text-gray-200" id="ytd-base">$0.00</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-gray-400">Net Tips</div>
+            <div class="text-sm font-bold text-emerald-400" id="ytd-tips">$0.00</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-gray-400">YTD Total Net</div>
+            <div class="text-sm font-extrabold text-emerald-400" id="ytd-total">$0.00</div>
+          </div>
+        </div>
+        <button type="button" id="btn-tips-export-csv" class="px-3.5 py-2 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs font-semibold text-gray-200 flex items-center justify-center gap-1.5 shrink-0 transition-colors">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-ember-400"></i> Export CSV
+        </button>
+      </div>
+
+      <!-- Day-of-Week Breakdown Table (No Charts) -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <div class="p-4 sm:px-5 border-b border-obsidian-700/80 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Day-of-Week Breakdown</h2>
+            <p class="text-xs text-gray-400">Average net pay and real $/hr by weekday for the active timeframe</p>
+          </div>
+          <span id="dow-best-pill" class="hidden text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-obsidian-950/60 text-[11px] uppercase text-gray-500 border-b border-obsidian-700/60">
+              <tr>
+                <th class="py-2.5 px-4">Day</th>
+                <th class="py-2.5 px-3 text-right">Shifts</th>
+                <th class="py-2.5 px-3 text-right">Avg Hours</th>
+                <th class="py-2.5 px-3 text-right">Avg Net</th>
+                <th class="py-2.5 px-4 text-right">Avg Real $/hr</th>
+              </tr>
+            </thead>
+            <tbody id="tip-dow-tbody" class="divide-y divide-obsidian-700/50"></tbody>
+          </table>
         </div>
       </div>
 
@@ -535,6 +608,9 @@
           <button id="btn-act-undo" class="hidden px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-sm font-semibold transition-colors flex items-center gap-1.5">
             <i data-lucide="undo-2" class="w-4 h-4"></i> Undo Delete
           </button>
+          <button id="btn-act-income" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-emerald-500/40 text-emerald-300 text-sm font-semibold transition-colors flex items-center gap-1.5">
+            <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i> Add Cash
+          </button>
           <button id="btn-act-spend" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-white text-sm font-semibold transition-colors flex items-center gap-1.5">
             <i data-lucide="minus-circle" class="w-4 h-4 text-ember-400"></i> Log Expense
           </button>
@@ -544,17 +620,39 @@
         </div>
       </div>
 
+      <!-- Monthly Cash-Flow Summary Strip -->
+      <div class="card-surface rounded-2xl p-4 grid grid-cols-3 gap-3 tabular-nums">
+        <div class="bg-obsidian-950/60 rounded-xl p-3 border border-obsidian-700/60">
+          <div class="text-[11px] text-gray-400">Total In</div>
+          <div id="act-sum-in" class="text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5">$0.00</div>
+        </div>
+        <div class="bg-obsidian-950/60 rounded-xl p-3 border border-obsidian-700/60">
+          <div class="text-[11px] text-gray-400">Total Out</div>
+          <div id="act-sum-out" class="text-base sm:text-lg font-extrabold text-rose-400 mt-0.5">$0.00</div>
+        </div>
+        <div class="bg-obsidian-950/60 rounded-xl p-3 border border-obsidian-700/60">
+          <div class="text-[11px] text-gray-400">Net Cash Flow</div>
+          <div id="act-sum-net" class="text-base sm:text-lg font-extrabold text-white mt-0.5">$0.00</div>
+        </div>
+      </div>
+
       <!-- Filters -->
-      <div class="card-surface rounded-2xl p-3.5 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div class="card-surface rounded-2xl p-3.5 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         <div class="flex flex-wrap items-center gap-1.5" id="activity-type-bar">
           <button data-act-type="all" class="act-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">All</button>
           <button data-act-type="shift" class="act-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Shifts</button>
+          <button data-act-type="income" class="act-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Added Cash</button>
           <button data-act-type="spend" class="act-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Spending</button>
           <button data-act-type="transfer" class="act-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">Transfers</button>
         </div>
-        <div class="relative flex-1 max-w-xs">
-          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input id="activity-search" type="text" placeholder="Search merchant, shift, envelope..." class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-ember-500" />
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 lg:max-w-md justify-end">
+          <select id="activity-month-filter" class="px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-ember-500">
+            <option value="all">All Months</option>
+          </select>
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="activity-search" type="text" placeholder="Search merchant, shift, envelope..." class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-ember-500" />
+          </div>
         </div>
       </div>
 
@@ -592,13 +690,21 @@
           <div class="w-8 h-8 rounded-lg bg-ember-500/20 text-ember-400 flex items-center justify-center">
             <i data-lucide="clock" class="w-4 h-4"></i>
           </div>
-          <h3 class="text-base font-bold text-white">Log Tipped Shift</h3>
+          <h3 id="shift-modal-title" class="text-base font-bold text-white">Log Tipped Shift</h3>
         </div>
         <button data-close-modal="modal-shift" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-obsidian-800">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form id="form-shift" class="p-5 space-y-4">
+        <!-- Quick Shift Presets -->
+        <div id="shift-presets-bar" class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Quick Presets</span>
+            <button type="button" id="btn-save-shift-preset" class="text-[11px] font-semibold text-ember-400 hover:text-ember-300 transition-colors">+ Save Current</button>
+          </div>
+          <div id="shift-presets-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-medium text-gray-400 mb-1">Date</label>
@@ -634,19 +740,38 @@
           </div>
         </div>
 
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Shift Note (Optional)</label>
+          <input id="shift-note" type="text" placeholder="e.g. Patio section, Holiday rush, Rainy night" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500" />
+        </div>
+
         <!-- Live Calculation Preview -->
-        <div class="rounded-xl bg-obsidian-950 border border-emerald-500/30 p-3.5 flex items-center justify-between">
-          <div>
-            <div class="text-xs text-gray-400">Net Shift Take-Home</div>
-            <div class="text-xl font-extrabold text-emerald-400 tabular-nums" id="shift-preview-net">$0.00</div>
+        <div class="rounded-xl bg-obsidian-950 border border-emerald-500/30 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs text-gray-400">Net Shift Take-Home</div>
+              <div class="text-xl font-extrabold text-emerald-400 tabular-nums" id="shift-preview-net">$0.00</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-gray-400">Real Hourly Rate</div>
+              <div class="text-xl font-extrabold text-emerald-400 tabular-nums" id="shift-preview-rate">$0.00/hr</div>
+            </div>
           </div>
-          <div class="text-right">
-            <div class="text-xs text-gray-400">Real Hourly Rate</div>
-            <div class="text-xl font-extrabold text-emerald-400 tabular-nums" id="shift-preview-rate">$0.00/hr</div>
+          <div id="shift-tax-preview-row" class="hidden pt-2 border-t border-obsidian-800 flex items-center justify-between text-xs">
+            <span class="text-gray-400" id="shift-tax-preview-label">Suggested Tax Set-Aside (18% of net tips)</span>
+            <strong class="text-ember-400 tabular-nums" id="shift-preview-tax">$0.00</strong>
           </div>
         </div>
 
-        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-obsidian-850 border border-obsidian-700 cursor-pointer">
+        <label id="shift-tax-wrap" class="hidden flex items-start gap-2.5 p-3 rounded-xl bg-obsidian-850 border border-obsidian-700 cursor-pointer">
+          <input id="shift-tax-check" type="checkbox" checked class="mt-0.5 accent-ember-500 w-4 h-4 rounded" />
+          <div class="text-xs">
+            <span class="font-semibold text-white block">Set aside estimated taxes into Taxes envelope</span>
+            <span class="text-gray-400" id="shift-tax-check-sub">Moves the suggested tax amount from Safe-to-Spend automatically.</span>
+          </div>
+        </label>
+
+        <label id="shift-autofund-wrap" class="flex items-start gap-2.5 p-3 rounded-xl bg-obsidian-850 border border-obsidian-700 cursor-pointer">
           <input id="shift-autofund-check" type="checkbox" checked class="mt-0.5 accent-ember-500 w-4 h-4 rounded" />
           <div class="text-xs">
             <span class="font-semibold text-white block">Open Waterfall Auto-Fund after saving</span>
@@ -656,7 +781,74 @@
 
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close-modal="modal-shift" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-medium text-gray-300">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-ember-500 hover:bg-ember-600 text-sm font-semibold text-white shadow-md shadow-ember-500/20">Save Shift</button>
+          <button id="shift-submit-btn" type="submit" class="px-5 py-2 rounded-xl bg-ember-500 hover:bg-ember-600 text-sm font-semibold text-white shadow-md shadow-ember-500/20">Save Shift</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD CASH / EXTRA INCOME ==================== -->
+  <div id="modal-income" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="p-5 border-b border-obsidian-700 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i data-lucide="banknote" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="income-modal-title" class="text-base font-bold text-white">Add Cash / Extra Income</h3>
+            <p class="text-[11px] text-gray-400">Gifts, refunds, side gigs, or other non-shift funds</p>
+          </div>
+        </div>
+        <button data-close-modal="modal-income" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-obsidian-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-income" class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">Date</label>
+            <input id="income-date" type="date" required class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">Amount ($)</label>
+            <input id="income-amount" type="number" step="0.01" min="0.01" placeholder="e.g. 50.00" required class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white tabular-nums focus:outline-none focus:border-ember-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1.5">Quick Source</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-income-chip="Gift" class="income-source-chip px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs text-gray-300">Gift</button>
+            <button type="button" data-income-chip="Refund / Rebate" class="income-source-chip px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs text-gray-300">Refund</button>
+            <button type="button" data-income-chip="Side Gig" class="income-source-chip px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs text-gray-300">Side Gig</button>
+            <button type="button" data-income-chip="Sold Item" class="income-source-chip px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs text-gray-300">Sold Item</button>
+            <button type="button" data-income-chip="Bonus" class="income-source-chip px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs text-gray-300">Bonus</button>
+            <button type="button" data-income-chip="Extra Cash" class="income-source-chip px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs text-gray-300">Other</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Description / Source</label>
+          <input id="income-desc" type="text" placeholder="e.g. Birthday gift, sold item, refund" required class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Add Directly To</label>
+          <select id="income-dest" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500"></select>
+        </div>
+
+        <label id="income-autofund-wrap" class="flex items-start gap-2.5 p-3 rounded-xl bg-obsidian-850 border border-obsidian-700 cursor-pointer">
+          <input id="income-autofund-check" type="checkbox" checked class="mt-0.5 accent-ember-500 w-4 h-4 rounded" />
+          <div class="text-xs">
+            <span class="font-semibold text-white block">Open Waterfall Auto-Fund after saving</span>
+            <span class="text-gray-400">Sweep these funds into your bills and goals without affecting shift or hourly stats.</span>
+          </div>
+        </label>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modal-income" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-medium text-gray-300">Cancel</button>
+          <button id="income-submit-btn" type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white shadow-md shadow-emerald-500/20">Add Cash</button>
         </div>
       </form>
     </div>
@@ -666,12 +858,16 @@
   <div id="modal-spend" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-obsidian-900 border border-obsidian-700 rounded-2xl w-full max-w-md shadow-2xl">
       <div class="p-5 border-b border-obsidian-700 flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Log Spending</h3>
+        <h3 id="spend-modal-title" class="text-base font-bold text-white">Log Spending</h3>
         <button data-close-modal="modal-spend" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-obsidian-800">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <form id="form-spend" class="p-5 space-y-4">
+        <div id="spend-presets-bar" class="hidden space-y-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Frequent Purchases</span>
+          <div id="spend-presets-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
         <div>
           <label class="block text-xs font-medium text-gray-400 mb-1">Spend From Envelope</label>
           <select id="spend-envelope" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500"></select>
@@ -705,7 +901,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close-modal="modal-spend" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-medium text-gray-300">Cancel</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-ember-500 hover:bg-ember-600 text-sm font-semibold text-white">Record Expense</button>
+          <button id="spend-submit-btn" type="submit" class="px-5 py-2 rounded-xl bg-ember-500 hover:bg-ember-600 text-sm font-semibold text-white">Record Expense</button>
         </div>
       </form>
     </div>
@@ -762,14 +958,19 @@
           <label class="block text-xs font-medium text-gray-400 mb-1">Envelope Name</label>
           <input id="env-name" type="text" placeholder="e.g. Rent, Slow-Week Buffer, Car Repair" required class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500" />
         </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-400 mb-1">Group</label>
-          <input id="env-group" type="text" list="env-group-options" placeholder="e.g. Housing & Bills, Daily Living, Savings" required class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500" />
-          <datalist id="env-group-options">
-            <option value="Housing &amp; Bills"></option>
-            <option value="Daily Living"></option>
-            <option value="Savings &amp; Buffers"></option>
-          </datalist>
+        <div class="space-y-2">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">Group</label>
+            <select id="env-group" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500">
+              <option value="Housing &amp; Bills">Housing &amp; Bills</option>
+              <option value="Daily Living">Daily Living</option>
+              <option value="Savings &amp; Buffers">Savings &amp; Buffers</option>
+              <option value="__custom__">+ Create New Group...</option>
+            </select>
+          </div>
+          <div id="env-group-custom-wrap" class="hidden">
+            <input id="env-group-custom" type="text" placeholder="Enter new group name (e.g. Subscriptions, Travel)" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-ember-500/60 text-sm text-white focus:outline-none focus:border-ember-500" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -809,6 +1010,10 @@
             <input id="env-duedate" type="date" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500" />
           </div>
         </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Note / Pay-Method Hint (Optional)</label>
+          <input id="env-note" type="text" placeholder="e.g. Auto-pay on 1st, Zelle landlord, Portal login" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500" />
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" data-close-modal="modal-envelope" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-medium text-gray-300">Cancel</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-ember-500 hover:bg-ember-600 text-sm font-semibold text-white">Save Envelope</button>
@@ -844,6 +1049,15 @@
             <input id="autofund-amount" type="number" step="0.01" min="0" class="flex-1 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white tabular-nums focus:outline-none focus:border-ember-500" />
             <button type="button" id="btn-autofund-max" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-xs font-semibold text-ember-400">Max</button>
           </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-autofund-pct="0.5" class="autofund-pct-chip px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-[11px] font-semibold text-gray-300">50%</button>
+              <button type="button" data-autofund-pct="0.75" class="autofund-pct-chip px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-[11px] font-semibold text-gray-300">75%</button>
+              <button type="button" data-autofund-pct="0.9" class="autofund-pct-chip px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-[11px] font-semibold text-gray-300">90%</button>
+              <button type="button" data-autofund-pct="1" class="autofund-pct-chip px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-[11px] font-semibold text-ember-400">100%</button>
+            </div>
+            <div id="autofund-keeps-sts" class="text-[11px] text-gray-400">Keeps <strong class="text-emerald-400 tabular-nums">$0.00</strong> in Safe-to-Spend</div>
+          </div>
         </div>
         <div class="space-y-2">
           <div class="text-xs font-semibold uppercase tracking-wider text-gray-400">Allocation Preview</div>
@@ -854,6 +1068,86 @@
           <button type="button" id="btn-autofund-confirm" class="px-5 py-2 rounded-xl bg-ember-500 hover:bg-ember-600 text-sm font-semibold text-white">Confirm Sweep</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MONTHLY SURPLUS SWEEP ==================== -->
+  <div id="modal-surplus" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div class="p-5 border-b border-obsidian-700 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i data-lucide="recycle" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Sweep Envelope Surplus</h3>
+            <p class="text-[11px] text-gray-400">Move leftover balances back to Safe-to-Spend or into a Goal</p>
+          </div>
+        </div>
+        <button data-close-modal="modal-surplus" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-obsidian-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Sweep Selected Balances Into</label>
+          <select id="surplus-dest" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500"></select>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-wider text-gray-400">Select Envelopes to Sweep</div>
+          <div id="surplus-env-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+        </div>
+        <div class="p-3 rounded-xl bg-obsidian-950 border border-obsidian-700/80 flex items-center justify-between text-xs">
+          <span class="text-gray-400">Total to Sweep</span>
+          <strong id="surplus-total-preview" class="text-base font-extrabold text-emerald-400 tabular-nums">$0.00</strong>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="modal-surplus" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-medium text-gray-300">Cancel</button>
+          <button type="button" id="btn-surplus-confirm" class="px-5 py-2 rounded-xl bg-ember-500 hover:bg-ember-600 text-sm font-semibold text-white">Confirm Sweep</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MATCH ACTUAL BALANCE (RECONCILE) ==================== -->
+  <div id="modal-reconcile" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-2xl w-full max-w-md shadow-2xl">
+      <div class="p-5 border-b border-obsidian-700 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-ember-500/20 text-ember-400 flex items-center justify-center">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Match Actual Balance</h3>
+            <p class="text-[11px] text-gray-400">Sync your tracked total to your real bank + cash balance</p>
+          </div>
+        </div>
+        <button data-close-modal="modal-reconcile" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-obsidian-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-reconcile" class="p-5 space-y-4">
+        <div class="p-3 rounded-xl bg-obsidian-950/80 border border-obsidian-700/80 flex items-center justify-between text-xs">
+          <span class="text-gray-400">Current Tracked Total</span>
+          <strong id="reconcile-current" class="text-sm text-white tabular-nums">$0.00</strong>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Actual Real-World Balance ($)</label>
+          <input id="reconcile-actual" type="number" step="0.01" placeholder="e.g. 1250.00" required class="w-full px-3 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-base font-bold text-white tabular-nums focus:outline-none focus:border-ember-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1">Note (Optional)</label>
+          <input id="reconcile-note" type="text" placeholder="e.g. Bank + wallet sync" class="w-full px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-sm text-white focus:outline-none focus:border-ember-500" />
+        </div>
+        <div class="p-3 rounded-xl bg-obsidian-850 border border-obsidian-700/80 flex items-center justify-between text-xs">
+          <span class="text-gray-400">Adjustment to Safe-to-Spend</span>
+          <strong id="reconcile-delta-preview" class="text-sm text-gray-300 tabular-nums">$0.00</strong>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="modal-reconcile" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-medium text-gray-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-ember-500 hover:bg-ember-600 text-sm font-semibold text-white">Apply Adjustment</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -880,7 +1174,7 @@
   <div id="modal-settings" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="bg-obsidian-900 border border-obsidian-700 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
       <div class="p-5 border-b border-obsidian-700 flex items-center justify-between sticky top-0 bg-obsidian-900 z-10">
-        <div class="flex items-center gap-2"><h3 class="text-base font-bold text-white">Settings &amp; Backup</h3><span id="settings-version-badge" class="px-2 py-0.5 rounded-md bg-ember-500/15 border border-ember-500/30 text-ember-400 text-[11px] font-bold tabular-nums">v1.6</span></div>
+        <div class="flex items-center gap-2"><h3 class="text-base font-bold text-white">Settings &amp; Backup</h3><span id="settings-version-badge" class="px-2 py-0.5 rounded-md bg-ember-500/15 border border-ember-500/30 text-ember-400 text-[11px] font-bold tabular-nums">v1.8</span></div>
         <button data-close-modal="modal-settings" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-obsidian-800">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -948,6 +1242,20 @@
               <input id="set-hourly-goal" type="number" step="1" min="1" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-sm text-white tabular-nums focus:outline-none focus:border-ember-500" />
             </div>
 
+            <div class="space-y-2 pt-2 border-t border-obsidian-700/60">
+              <label class="flex items-center justify-between gap-3 cursor-pointer py-1">
+                <div>
+                  <span class="text-xs font-medium text-gray-200 block">Estimated Tax Set-Aside</span>
+                  <span class="text-[11px] text-gray-500">Suggests &amp; optionally sets aside a % of net tips per shift</span>
+                </div>
+                <input id="set-enable-tax" type="checkbox" class="accent-ember-500 w-4 h-4 rounded shrink-0" />
+              </label>
+              <div id="set-tax-pct-wrap" class="hidden">
+                <label class="block text-xs font-medium text-gray-400 mb-1">Tax Set-Aside % of Net Tips</label>
+                <input id="set-tax-pct" type="number" step="1" min="1" max="50" class="w-full px-3 py-2 rounded-xl bg-obsidian-900 border border-obsidian-700 text-sm text-white tabular-nums focus:outline-none focus:border-ember-500" />
+              </div>
+            </div>
+
             <button type="submit" class="w-full py-2 rounded-xl bg-ember-500 hover:bg-ember-600 text-sm font-semibold text-white">Save Tracking Preferences</button>
           </div>
         </form>
@@ -975,6 +1283,14 @@
                 <input id="input-import-json" type="file" accept=".json" class="hidden" />
               </label>
             </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btn-settings-export-csv" class="px-3 py-2 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs font-semibold text-gray-200 flex items-center justify-center gap-1.5">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i> Export Shifts CSV
+              </button>
+              <button id="btn-settings-reconcile" class="px-3 py-2 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs font-semibold text-gray-200 flex items-center justify-center gap-1.5">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-ember-400"></i> Match Balance
+              </button>
+            </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button id="btn-reset-sample" class="px-3 py-2 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs font-semibold text-gray-300">Load Sample Data</button>
               <button id="btn-clear-all" class="px-3 py-2 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-600 text-xs font-semibold text-gray-200">Start Fresh ($0)</button>
@@ -984,7 +1300,7 @@
 
         <div class="pt-3 border-t border-obsidian-700/60 flex items-center justify-between text-[11px] text-gray-500">
           <span>Budgeting and Tip Tracker</span>
-          <span id="settings-version-footer" class="font-semibold text-gray-400 tabular-nums">Version v1.6</span>
+          <span id="settings-version-footer" class="font-semibold text-gray-400 tabular-nums">Version v1.11</span>
         </div>
 
       </div>
@@ -998,7 +1314,7 @@
     (function () {
       'use strict';
 
-      const APP_VERSION = 'v1.6';
+      const APP_VERSION = 'v1.11';
       const STORAGE_KEY = 'budgeting_tip_tracker_v4';
 
       // ---------- Utilities ----------
@@ -1153,6 +1469,8 @@
           showHourlyGoal: true,
           showCardTips: true,
           showTipOut: true,
+          enableTaxSetAside: false,
+          taxSetAsidePct: 18,
           theme: 'obsidian',
           accent: 'orange',
           localAutoBackup: false,
@@ -1261,6 +1579,7 @@
       let envViewMode = 'grouped';
       let tipsRange = '30';
       let actTypeFilter = 'all';
+      let actMonthFilter = 'all';
       let actSearch = '';
       let shiftsMinimized = false;
       let collapsedWeeks = {};
@@ -1268,6 +1587,9 @@
       let calDate = new Date();
       let selectedCalISO = null;
       let pendingAutoFundShiftId = null;
+      let editingShiftId = null;
+      let editingIncomeActId = null;
+      let editingSpendActId = null;
       let undoStack = [];
       let openModalsStack = [];
       let suppressPopState = false;
@@ -1347,9 +1669,6 @@
         document.documentElement.setAttribute('data-theme', theme);
         document.documentElement.setAttribute('data-accent', accent);
         document.documentElement.classList.toggle('dark', theme !== 'light');
-        const themeColors = { obsidian: '#0d0e11', midnight: '#0b1120', charcoal: '#161618', plum: '#16101f', light: '#f4f6f9' };
-        const metaTheme = document.getElementById('meta-theme-color');
-        if (metaTheme) metaTheme.setAttribute('content', themeColors[theme] || '#0d0e11');
       }
 
       // ---------- Mobile Back Button / History Management ----------
@@ -1791,18 +2110,33 @@
 
       function revertActivityRecord(act) {
         if (!act) return;
+        if (act.meta && act.meta.isReconcile) {
+          state.balances.bank -= (Number(act.meta.delta) || 0);
+          return;
+        }
         if (act.type === 'spend') {
           const refund = Math.abs(act.meta ? act.meta.amount : act.amount);
           const method = act.meta ? act.meta.method : act.method;
           const envId = act.meta ? act.meta.envelopeId : act.envelopeId;
           if (method === 'cash') state.balances.cash += refund;
           else state.balances.bank += refund;
-          if (envId && envId !== 'sts') {
+          if (act.meta && act.meta.removedEnv && !state.envelopes.some((x) => x.id === act.meta.removedEnv.id)) {
+            state.envelopes.push(JSON.parse(JSON.stringify(act.meta.removedEnv)));
+          } else if (envId && envId !== 'sts') {
             const env = state.envelopes.find((x) => x.id === envId);
             if (env) env.funded += refund;
           }
         } else if (act.type === 'transfer') {
-          if (act.meta && act.meta.isWaterfall && Array.isArray(act.meta.allocations)) {
+          if (act.meta && act.meta.isSurplusSweep && Array.isArray(act.meta.sources)) {
+            act.meta.sources.forEach((src) => {
+              const env = state.envelopes.find((x) => x.id === src.id);
+              if (env) env.funded += src.amount;
+            });
+            if (act.meta.destId && act.meta.destId !== 'sts') {
+              const dEnv = state.envelopes.find((x) => x.id === act.meta.destId);
+              if (dEnv) dEnv.funded = Math.max(0, dEnv.funded - (Number(act.meta.total) || 0));
+            }
+          } else if (act.meta && act.meta.isWaterfall && Array.isArray(act.meta.allocations)) {
             act.meta.allocations.forEach((alloc) => {
               const env = state.envelopes.find((x) => x.id === alloc.id);
               if (env) env.funded = Math.max(0, env.funded - alloc.add);
@@ -1818,6 +2152,19 @@
               if (fEnv) fEnv.funded += amt;
             }
           }
+        } else if (act.type === 'income') {
+          const amt = Math.abs(act.meta ? Number(act.meta.amount) : Number(act.amount)) || 0;
+          state.balances.cash = Math.max(0, state.balances.cash - amt);
+          const destId = act.meta ? act.meta.destId : act.envelopeId;
+          if (destId && destId !== 'sts') {
+            const env = state.envelopes.find((x) => x.id === destId);
+            if (env) env.funded = Math.max(0, env.funded - amt);
+          }
+          const linkedWaterfalls = state.activities.filter((a) => a.type === 'transfer' && a.meta && a.meta.linkedShiftId === act.id);
+          linkedWaterfalls.forEach((wf) => {
+            revertActivityRecord(wf);
+            state.activities = state.activities.filter((a) => a.id !== wf.id);
+          });
         } else if (act.type === 'shift') {
           if (act.meta && (act.meta.cashNet !== undefined || act.meta.bankNet !== undefined)) {
             state.balances.cash = Math.max(0, state.balances.cash - (Number(act.meta.cashNet) || 0));
@@ -1936,6 +2283,19 @@
 
         const shifts30 = getFilteredShifts('30');
         const m30 = calcShiftMetrics(shifts30);
+        const allM = shifts30.length ? m30 : calcShiftMetrics(state.shifts);
+        const shiftsLeftEl = document.getElementById('overview-shifts-left');
+        if (shiftsLeftEl) {
+          if (fin.totalNeeded <= 0.005) {
+            shiftsLeftEl.classList.add('hidden');
+          } else if (allM.avgShift > 0) {
+            const est = fin.totalNeeded / allM.avgShift;
+            shiftsLeftEl.textContent = `~${est.toFixed(1)} shift${est < 1.05 ? '' : 's'} left`;
+            shiftsLeftEl.classList.remove('hidden');
+          } else {
+            shiftsLeftEl.classList.add('hidden');
+          }
+        }
         const shifts7 = getFilteredShifts('7');
         const m7 = calcShiftMetrics(shifts7);
         const best = getBestWeekday(shifts30.length ? shifts30 : state.shifts);
@@ -2088,6 +2448,7 @@
                   </div>
                   <h3 class="text-base font-bold text-white mt-1.5">${escapeHTML(env.name)}</h3>
                   <div class="text-xs text-gray-400">${dueLabel}</div>
+                  ${env.note ? `<div class="text-[11px] text-gray-500 mt-0.5 flex items-center gap-1"><i data-lucide="sticky-note" class="w-3 h-3 text-ember-400/70 shrink-0"></i><span class="truncate">${escapeHTML(env.note)}</span></div>` : ''}
                 </div>
                 <div class="flex items-center gap-1">
                   <button data-edit-env="${env.id}" title="Edit Envelope" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-obsidian-800">
@@ -2115,13 +2476,20 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-3 border-t border-obsidian-700/60">
-              <button data-fund-env="${env.id}" class="py-1.5 px-3 rounded-xl bg-ember-500/15 hover:bg-ember-500/25 border border-ember-500/30 text-ember-300 text-xs font-semibold transition-colors">
-                + Fund
-              </button>
-              <button data-spend-env="${env.id}" class="py-1.5 px-3 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-gray-200 text-xs font-semibold transition-colors">
-                − Spend
-              </button>
+            <div class="pt-3 border-t border-obsidian-700/60 space-y-2">
+              ${(env.type === 'expense' && env.target > 0 && env.funded >= env.target) ? `
+                <button data-mark-paid-env="${env.id}" class="w-full py-1.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Mark Paid (${fmt(env.target)})
+                </button>
+              ` : ''}
+              <div class="grid grid-cols-2 gap-2">
+                <button data-fund-env="${env.id}" class="py-1.5 px-3 rounded-xl bg-ember-500/15 hover:bg-ember-500/25 border border-ember-500/30 text-ember-300 text-xs font-semibold transition-colors">
+                  + Fund
+                </button>
+                <button data-spend-env="${env.id}" class="py-1.5 px-3 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-gray-200 text-xs font-semibold transition-colors">
+                  − Spend
+                </button>
+              </div>
             </div>
           </div>
         `;
@@ -2150,6 +2518,29 @@
           .filter((e) => e.type === 'expense')
           .reduce((sum, e) => sum + Math.max(0, (Number(e.target) || 0) - (Number(e.funded) || 0)), 0);
         document.getElementById('env-bar-needed').textContent = fmt(filteredLeft);
+
+        const upcomingBills = state.envelopes
+          .filter((e) => e.type === 'expense' && (Number(e.target) - Number(e.funded)) > 0.009)
+          .map((e) => ({ env: e, days: daysUntilEnvelopeDue(e), left: Math.max(0, Number(e.target) - Number(e.funded)) }))
+          .filter((x) => x.days !== null && x.days <= 14)
+          .sort((a, b) => a.days - b.days);
+        const upStrip = document.getElementById('env-upcoming-strip');
+        if (upStrip) {
+          if (!upcomingBills.length) {
+            upStrip.classList.add('hidden');
+          } else {
+            upStrip.classList.remove('hidden');
+            const upTotal = upcomingBills.reduce((sum, x) => sum + x.left, 0);
+            document.getElementById('env-upcoming-total').textContent = `${upcomingBills.length} bill${upcomingBills.length === 1 ? '' : 's'} · ${fmt(upTotal)} left`;
+            document.getElementById('env-upcoming-list').innerHTML = upcomingBills.map((x) => `
+              <button type="button" data-fund-env="${x.env.id}" class="px-3 py-1.5 rounded-xl bg-obsidian-950 hover:bg-obsidian-850 border ${x.days <= 3 ? 'border-rose-500/50 text-rose-300' : 'border-obsidian-700 text-gray-200'} text-xs flex items-center gap-2 transition-colors">
+                <span class="font-bold ${x.days <= 3 ? 'text-rose-400' : 'text-ember-400'}">${x.days === 0 ? 'Today' : x.days + 'd'}</span>
+                <span class="font-semibold text-white">${escapeHTML(x.env.name)}</span>
+                <span class="text-gray-400 tabular-nums">${fmt(x.left)} left</span>
+              </button>
+            `).join('');
+          }
+        }
 
         const container = document.getElementById('envelopes-grid');
         if (!list.length) {
@@ -2252,8 +2643,73 @@
 
         document.getElementById('shifts-count-label').textContent = `${shifts.length} shift${shifts.length === 1 ? '' : 's'}`;
 
+        const curYear = new Date().getFullYear();
+        const ytdShifts = state.shifts.filter((s) => String(s.date || '').startsWith(String(curYear)));
+        const ytdM = calcShiftMetrics(ytdShifts);
+        const ytdBase = ytdShifts.reduce((sum, s) => sum + ((Number(s.hours) || 0) * (Number(s.wage) || 0)), 0);
+        const ytdNetTips = ytdM.totalNet - ytdBase;
+        document.getElementById('ytd-year-label').textContent = `${curYear} Year-to-Date`;
+        document.getElementById('ytd-shifts-hrs').textContent = `${ytdShifts.length} shift${ytdShifts.length === 1 ? '' : 's'} · ${ytdM.totalHours.toFixed(1)} hrs`;
+        document.getElementById('ytd-base').textContent = fmt(ytdBase);
+        document.getElementById('ytd-tips').textContent = fmt(ytdNetTips);
+        document.getElementById('ytd-total').textContent = fmt(ytdM.totalNet);
+
+        renderDayOfWeekTable(shifts);
         renderShiftCalendar();
         renderShiftBundles(shifts, goal);
+      }
+
+      function renderDayOfWeekTable(shifts) {
+        const tbody = document.getElementById('tip-dow-tbody');
+        const bestPill = document.getElementById('dow-best-pill');
+        if (!tbody) return;
+        const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        const buckets = [1, 2, 3, 4, 5, 6, 0].map((jsDay, idx) => ({ jsDay, name: dayNames[idx], count: 0, net: 0, hours: 0 }));
+        const byJsDay = {};
+        buckets.forEach((b) => { byJsDay[b.jsDay] = b; });
+        shifts.forEach((sh) => {
+          const d = parseISO(sh.date);
+          if (!d) return;
+          const b = byJsDay[d.getDay()];
+          if (!b) return;
+          b.count += 1;
+          b.net += calcShiftNet(sh);
+          b.hours += Number(sh.hours) || 0;
+        });
+        let bestDay = null;
+        buckets.forEach((b) => {
+          b.avgNet = b.count ? b.net / b.count : 0;
+          b.avgHrs = b.count ? b.hours / b.count : 0;
+          b.avgRate = b.hours > 0 ? b.net / b.hours : 0;
+          if (b.count > 0 && (!bestDay || b.avgRate > bestDay.avgRate)) bestDay = b;
+        });
+        if (bestPill) {
+          if (bestDay) {
+            bestPill.textContent = `Best: ${bestDay.name} (${fmt(bestDay.avgRate)}/hr)`;
+            bestPill.classList.remove('hidden');
+          } else {
+            bestPill.classList.add('hidden');
+          }
+        }
+        const activeBuckets = buckets.filter((b) => b.count > 0);
+        if (!activeBuckets.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-center text-gray-500">Log shifts to compare earnings by day of the week.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = buckets.map((b) => {
+          const isBest = bestDay && b.jsDay === bestDay.jsDay;
+          return `
+            <tr class="${b.count ? 'hover:bg-obsidian-850/60' : 'opacity-45'} transition-colors">
+              <td class="py-2.5 px-4 font-semibold ${isBest ? 'text-emerald-400' : 'text-white'}">
+                ${b.name} ${isBest ? '<span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">TOP</span>' : ''}
+              </td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-gray-300">${b.count}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums text-gray-400">${b.count ? b.avgHrs.toFixed(1) + 'h' : '—'}</td>
+              <td class="py-2.5 px-3 text-right tabular-nums font-semibold ${b.count ? 'text-emerald-400' : 'text-gray-500'}">${b.count ? fmt(b.avgNet) : '—'}</td>
+              <td class="py-2.5 px-4 text-right tabular-nums font-bold ${isBest ? 'text-emerald-400' : b.count ? 'text-gray-200' : 'text-gray-500'}">${b.count ? fmt(b.avgRate) + '/hr' : '—'}</td>
+            </tr>
+          `;
+        }).join('');
       }
 
       function renderShiftCalendar() {
@@ -2319,7 +2775,7 @@
           if (!dayShifts.length) {
             infoEl.innerHTML = `<div class="font-bold text-white">${formatShortDate(selectedCalISO)}</div><div class="text-gray-400">No shifts logged on this date.</div>`;
           } else {
-            const lines = dayShifts.map((s) => `${escapeHTML(s.label)} (${Number(s.hours).toFixed(1)}h): <strong class="text-emerald-400">${fmt(calcShiftNet(s))}</strong> · <span class="text-emerald-400 font-semibold">${fmt(calcShiftHourly(s))}/hr</span>`).join('<br>');
+            const lines = dayShifts.map((s) => `${escapeHTML(s.label)} (${Number(s.hours).toFixed(1)}h): <strong class="text-emerald-400">${fmt(calcShiftNet(s))}</strong> · <span class="text-emerald-400 font-semibold">${fmt(calcShiftHourly(s))}/hr</span>${s.note ? ` <span class="text-gray-400">— ${escapeHTML(s.note)}</span>` : ''}`).join('<br>');
             infoEl.innerHTML = `<div class="font-bold text-white">${formatShortDate(selectedCalISO)}</div><div class="text-gray-300 tabular-nums">${lines}</div>`;
           }
         }
@@ -2399,7 +2855,7 @@
                         <tr class="hover:bg-obsidian-850/60 transition-colors">
                           <td class="py-2.5 px-4">
                             <div class="font-semibold text-white">${escapeHTML(s.label)}</div>
-                            <div class="text-xs text-gray-500">${formatShortDate(s.date)}</div>
+                            <div class="text-xs text-gray-500">${formatShortDate(s.date)}${s.note ? ` · <span class="text-gray-400">${escapeHTML(s.note)}</span>` : ''}</div>
                           </td>
                           <td class="py-2.5 px-3 text-right tabular-nums text-gray-300">${Number(s.hours).toFixed(1)}h</td>
                           <td class="py-2.5 px-3 text-right tabular-nums text-gray-400">${fmt(base)}</td>
@@ -2412,7 +2868,10 @@
                               highlightRate ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-obsidian-800 text-gray-300'
                             }">${fmt(rate)}/hr</span>
                           </td>
-                          <td class="py-2.5 px-3 text-right">
+                          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                            <button data-edit-shift="${s.id}" title="Edit Shift" class="p-1.5 rounded-lg text-gray-500 hover:text-ember-400 hover:bg-obsidian-800">
+                              <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
                             <button data-delete-shift="${s.id}" title="Delete Shift" class="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-obsidian-800">
                               <i data-lucide="trash-2" class="w-4 h-4"></i>
                             </button>
@@ -2440,11 +2899,43 @@
           }`;
         });
 
+        const monthSelect = document.getElementById('activity-month-filter');
+        if (monthSelect) {
+          const months = [...new Set(state.activities.map((a) => String(a.date || '').slice(0, 7)).filter((m) => /^\d{4}-\d{2}$/.test(m)))].sort((a, b) => b.localeCompare(a));
+          const prevVal = actMonthFilter;
+          const opts = ['<option value="all">All Months</option>'].concat(months.map((ym) => {
+            const [y, mo] = ym.split('-').map(Number);
+            const lbl = new Date(y, mo - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            return `<option value="${ym}">${lbl}</option>`;
+          }));
+          monthSelect.innerHTML = opts.join('');
+          actMonthFilter = months.includes(prevVal) ? prevVal : 'all';
+          monthSelect.value = actMonthFilter;
+        }
+
         const q = actSearch.trim().toLowerCase();
         const filtered = [...state.activities]
           .sort((a, b) => b.date.localeCompare(a.date))
+          .filter((a) => actMonthFilter === 'all' || String(a.date || '').startsWith(actMonthFilter))
           .filter((a) => actTypeFilter === 'all' || a.type === actTypeFilter)
           .filter((a) => !q || a.desc.toLowerCase().includes(q) || getEnvelopeName(a.envelopeId).toLowerCase().includes(q));
+
+        let totalIn = 0;
+        let totalOut = 0;
+        filtered.forEach((a) => {
+          if (a.type === 'shift' || a.type === 'income') {
+            if (Number(a.amount) >= 0) totalIn += Number(a.amount) || 0;
+            else totalOut += Math.abs(Number(a.amount) || 0);
+          } else if (a.type === 'spend') {
+            totalOut += Math.abs(Number(a.amount) || 0);
+          }
+        });
+        const netFlow = totalIn - totalOut;
+        document.getElementById('act-sum-in').textContent = `+${fmt(totalIn)}`;
+        document.getElementById('act-sum-out').textContent = `-${fmt(totalOut)}`;
+        const netEl = document.getElementById('act-sum-net');
+        netEl.textContent = `${netFlow > 0 ? '+' : ''}${fmt(netFlow)}`;
+        netEl.className = `text-base sm:text-lg font-extrabold mt-0.5 ${netFlow >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
         const container = document.getElementById('activity-full-list');
         if (!filtered.length) {
@@ -2455,11 +2946,13 @@
         container.innerHTML = filtered.map((act) => {
           const badge = act.type === 'shift'
             ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-400">Shift</span>'
-            : act.type === 'spend'
-              ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-rose-500/15 text-rose-400">Spend</span>'
-              : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-ember-500/15 text-ember-400">Transfer</span>';
-          const amtCls = act.type === 'shift' ? 'text-emerald-400' : act.type === 'spend' ? 'text-white' : 'text-ember-400';
-          const sign = act.type === 'shift' ? '+' : '';
+            : act.type === 'income'
+              ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-400">Added Cash</span>'
+              : act.type === 'spend'
+                ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-rose-500/15 text-rose-400">Spend</span>'
+                : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-ember-500/15 text-ember-400">Transfer</span>';
+          const amtCls = (act.type === 'shift' || act.type === 'income') ? 'text-emerald-400' : act.type === 'spend' ? 'text-white' : 'text-ember-400';
+          const sign = (act.type === 'shift' || act.type === 'income') ? '+' : '';
           const methodLabel = act.method === 'cash' ? 'Cash' : act.method === 'bank' ? 'Bank/Card' : act.method === 'mixed' ? 'Cash & Bank' : 'Internal';
           const envLabel = act.meta && act.meta.isWaterfall ? 'Waterfall Auto-Fund' : getEnvelopeName(act.envelopeId);
 
@@ -2474,8 +2967,13 @@
                   ${formatShortDate(act.date)} · ${escapeHTML(envLabel)} · ${methodLabel}
                 </div>
               </div>
-              <div class="flex items-center gap-3 shrink-0">
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <span class="text-sm sm:text-base font-bold tabular-nums ${amtCls}">${sign}${fmt(act.amount)}</span>
+                ${(act.type === 'shift' || act.type === 'spend' || act.type === 'income') && !(act.meta && act.meta.isReconcile) ? `
+                  <button data-edit-activity="${act.id}" title="Edit entry" class="p-1.5 rounded-lg text-gray-500 hover:text-ember-400 hover:bg-obsidian-800">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                ` : ''}
                 <button data-delete-activity="${act.id}" title="Delete &amp; revert" class="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-obsidian-800">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
@@ -2495,6 +2993,33 @@
         document.getElementById('spend-envelope').innerHTML = opts;
         document.getElementById('move-from').innerHTML = opts;
         document.getElementById('move-to').innerHTML = opts;
+        const incDest = document.getElementById('income-dest');
+        if (incDest) incDest.innerHTML = opts;
+      }
+
+      function openIncomeModal(editActId = null) {
+        populateEnvelopeSelects();
+        editingIncomeActId = editActId;
+        const act = editActId ? state.activities.find((a) => a.id === editActId) : null;
+        if (act) {
+          document.getElementById('income-modal-title').textContent = 'Edit Added Cash';
+          document.getElementById('income-submit-btn').textContent = 'Save Changes';
+          document.getElementById('income-date').value = act.date || todayISO();
+          document.getElementById('income-amount').value = Math.abs(act.meta ? Number(act.meta.amount) : Number(act.amount) || 0).toFixed(2);
+          document.getElementById('income-desc').value = act.desc || '';
+          document.getElementById('income-dest').value = (act.meta && act.meta.destId) || act.envelopeId || 'sts';
+          document.getElementById('income-autofund-wrap').classList.add('hidden');
+        } else {
+          document.getElementById('income-modal-title').textContent = 'Add Cash / Extra Income';
+          document.getElementById('income-submit-btn').textContent = 'Add Cash';
+          document.getElementById('income-date').value = todayISO();
+          document.getElementById('income-amount').value = '';
+          document.getElementById('income-desc').value = '';
+          document.getElementById('income-dest').value = 'sts';
+          document.getElementById('income-autofund-wrap').classList.remove('hidden');
+          document.getElementById('income-autofund-check').checked = true;
+        }
+        openModal('modal-income');
       }
 
       function applyShiftModalFieldToggles() {
@@ -2509,16 +3034,74 @@
         tipsGrid.className = `grid gap-3 ${visibleCount === 3 ? 'grid-cols-3' : visibleCount === 2 ? 'grid-cols-2' : 'grid-cols-1'}`;
       }
 
-      function openShiftModal(prefillDate = null) {
-        const last = state.lastShift || {};
-        document.getElementById('shift-date').value = prefillDate || todayISO();
-        document.getElementById('shift-label').value = last.label || '';
-        document.getElementById('shift-hours').value = last.hours !== undefined && last.hours !== '' ? last.hours : '';
-        document.getElementById('shift-wage').value = last.wage !== undefined && last.wage !== '' ? last.wage : '';
-        document.getElementById('shift-cash').value = '';
-        document.getElementById('shift-card').value = '';
-        document.getElementById('shift-tipout').value = '';
+      function getShiftPresets() {
+        if (!Array.isArray(state.shiftPresets)) {
+          state.shiftPresets = [
+            { id: 'pre_dinner', label: 'Dinner Shift', hours: 6.5, wage: Number(state.settings.defaultWage) || 2.13 },
+            { id: 'pre_double', label: 'Double Shift', hours: 11, wage: Number(state.settings.defaultWage) || 2.13 },
+            { id: 'pre_brunch', label: 'Brunch Shift', hours: 5, wage: Number(state.settings.defaultWage) || 2.13 },
+          ];
+        }
+        return state.shiftPresets;
+      }
 
+      function renderShiftPresets() {
+        const list = document.getElementById('shift-presets-list');
+        if (!list) return;
+        const presets = getShiftPresets();
+        if (!presets.length) {
+          list.innerHTML = `<span class="text-[11px] text-gray-500">Fill Label, Hours &amp; Wage then tap "+ Save Current" to add a preset.</span>`;
+          return;
+        }
+        list.innerHTML = presets.map((p) => `
+          <div class="inline-flex items-center rounded-lg bg-obsidian-850 border border-obsidian-700 overflow-hidden text-xs">
+            <button type="button" data-apply-preset="${p.id}" class="px-2.5 py-1 text-gray-200 hover:bg-obsidian-800 hover:text-white font-medium transition-colors">${escapeHTML(p.label)} · ${p.hours}h</button>
+            <button type="button" data-remove-preset="${p.id}" title="Remove preset" class="px-1.5 py-1 text-gray-500 hover:text-rose-400 hover:bg-obsidian-800 border-l border-obsidian-700/70 transition-colors">×</button>
+          </div>
+        `).join('');
+      }
+
+      function calcShiftTaxSuggestion(s) {
+        if (!state.settings.enableTaxSetAside) return 0;
+        const pct = Math.min(50, Math.max(1, Number(state.settings.taxSetAsidePct) || 18));
+        const netTips = Math.max(0, (Number(s.cashTips) || 0) + (state.settings.showCardTips ? (Number(s.cardTips) || 0) : 0) - (state.settings.showTipOut ? (Number(s.tipOut) || 0) : 0));
+        return Math.round(netTips * (pct / 100) * 100) / 100;
+      }
+
+      function openShiftModal(prefillDate = null, editShiftId = null) {
+        editingShiftId = editShiftId;
+        const shift = editShiftId ? state.shifts.find((x) => x.id === editShiftId) : null;
+        if (shift) {
+          document.getElementById('shift-modal-title').textContent = 'Edit Tipped Shift';
+          document.getElementById('shift-submit-btn').textContent = 'Save Changes';
+          document.getElementById('shift-autofund-wrap').classList.add('hidden');
+          document.getElementById('shift-tax-wrap').classList.add('hidden');
+          document.getElementById('shift-date').value = shift.date || todayISO();
+          document.getElementById('shift-label').value = shift.label || '';
+          document.getElementById('shift-hours').value = shift.hours;
+          document.getElementById('shift-wage').value = shift.wage;
+          document.getElementById('shift-cash').value = shift.cashTips || '';
+          document.getElementById('shift-card').value = shift.cardTips || '';
+          document.getElementById('shift-tipout').value = shift.tipOut || '';
+          document.getElementById('shift-note').value = shift.note || '';
+        } else {
+          const last = state.lastShift || {};
+          document.getElementById('shift-modal-title').textContent = 'Log Tipped Shift';
+          document.getElementById('shift-submit-btn').textContent = 'Save Shift';
+          document.getElementById('shift-autofund-wrap').classList.remove('hidden');
+          document.getElementById('shift-tax-wrap').classList.toggle('hidden', !state.settings.enableTaxSetAside);
+          document.getElementById('shift-tax-check').checked = !!state.settings.enableTaxSetAside;
+          document.getElementById('shift-date').value = prefillDate || todayISO();
+          document.getElementById('shift-label').value = last.label || '';
+          document.getElementById('shift-hours').value = last.hours !== undefined && last.hours !== '' ? last.hours : '';
+          document.getElementById('shift-wage').value = last.wage !== undefined && last.wage !== '' ? last.wage : '';
+          document.getElementById('shift-cash').value = '';
+          document.getElementById('shift-card').value = '';
+          document.getElementById('shift-tipout').value = '';
+          document.getElementById('shift-note').value = '';
+        }
+
+        renderShiftPresets();
         applyShiftModalFieldToggles();
         updateShiftPreview();
         openModal('modal-shift');
@@ -2534,6 +3117,18 @@
         };
         document.getElementById('shift-preview-net').textContent = fmt(calcShiftNet(s));
         document.getElementById('shift-preview-rate').textContent = `${fmt(calcShiftHourly(s))}/hr`;
+        const taxRow = document.getElementById('shift-tax-preview-row');
+        if (state.settings.enableTaxSetAside) {
+          const pct = Math.min(50, Math.max(1, Number(state.settings.taxSetAsidePct) || 18));
+          const taxAmt = calcShiftTaxSuggestion(s);
+          taxRow.classList.remove('hidden');
+          document.getElementById('shift-tax-preview-label').textContent = `Suggested Tax Set-Aside (${pct}% of net tips)`;
+          document.getElementById('shift-preview-tax').textContent = fmt(taxAmt);
+          const sub = document.getElementById('shift-tax-check-sub');
+          if (sub) sub.textContent = `Moves ${fmt(taxAmt)} (${pct}% of net tips) from Safe-to-Spend into your Taxes envelope.`;
+        } else {
+          taxRow.classList.add('hidden');
+        }
       }
 
       // Auto-fill merchant description & full envelope amount when an envelope is selected in Spend modal
@@ -2558,16 +3153,104 @@
         amtEl.value = Number(fullAmt).toFixed(2);
       }
 
-      function openSpendModal(preselectEnvId = 'sts') {
-        populateEnvelopeSelects();
-        lastAutoFilledSpendDesc = '';
-        document.getElementById('spend-desc').value = '';
-        document.getElementById('spend-amount').value = '';
-        document.getElementById('spend-date').value = todayISO();
-        document.getElementById('spend-envelope').value = preselectEnvId;
-        if (preselectEnvId !== 'sts') {
-          applySpendEnvelopeAutofill(preselectEnvId, true);
+      function renderFrequentSpendChips() {
+        const bar = document.getElementById('spend-presets-bar');
+        const list = document.getElementById('spend-presets-list');
+        if (!bar || !list) return;
+        const counts = new Map();
+        state.activities.forEach((a) => {
+          if (a.type !== 'spend' || (a.meta && a.meta.isReconcile)) return;
+          const desc = String(a.desc || '').replace(/\s*\(Bill Paid\)$/i, '').trim();
+          if (!desc) return;
+          const envId = (a.meta && a.meta.envelopeId) || a.envelopeId || 'sts';
+          const key = desc.toLowerCase() + '|' + envId;
+          const cur = counts.get(key) || { desc, envId, count: 0 };
+          cur.count += 1;
+          counts.set(key, cur);
+        });
+        const top = [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 6);
+        if (!top.length) {
+          bar.classList.add('hidden');
+          return;
         }
+        bar.classList.remove('hidden');
+        list.innerHTML = top.map((item) => `
+          <button type="button" data-spend-chip-desc="${escapeHTML(item.desc)}" data-spend-chip-env="${escapeHTML(item.envId)}" class="px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs text-gray-200 transition-colors">
+            ${escapeHTML(item.desc)}
+          </button>
+        `).join('');
+      }
+
+      function openSurplusModal() {
+        const destSel = document.getElementById('surplus-dest');
+        const goals = state.envelopes.filter((e) => e.type === 'goal');
+        destSel.innerHTML = [
+          '<option value="sts">Safe-to-Spend</option>',
+          ...goals.map((g) => `<option value="${g.id}">Goal: ${escapeHTML(g.name)} (${fmt(g.funded)} / ${fmt(g.target)})</option>`),
+        ].join('');
+
+        const fundedEnvs = state.envelopes.filter((e) => Number(e.funded) > 0.009);
+        const listEl = document.getElementById('surplus-env-list');
+        if (!fundedEnvs.length) {
+          listEl.innerHTML = `<div class="p-4 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-gray-400 text-center">No funded envelopes available to sweep right now.</div>`;
+        } else {
+          listEl.innerHTML = fundedEnvs.map((e) => `
+            <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-obsidian-950 border border-obsidian-700/80 hover:border-ember-500/40 cursor-pointer transition-colors">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" class="surplus-env-check accent-ember-500 w-4 h-4 rounded shrink-0" data-surplus-env="${e.id}" data-surplus-amt="${Number(e.funded).toFixed(2)}" />
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold text-white truncate">${escapeHTML(e.name)}</div>
+                  <div class="text-[11px] text-gray-500">${escapeHTML(e.group || 'General')} · ${e.type === 'expense' ? 'Bill' : 'Goal'}</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-emerald-400 tabular-nums shrink-0">${fmt(e.funded)}</span>
+            </label>
+          `).join('');
+        }
+        updateSurplusTotalPreview();
+        openModal('modal-surplus');
+      }
+
+      function updateSurplusTotalPreview() {
+        const destId = document.getElementById('surplus-dest').value;
+        let total = 0;
+        document.querySelectorAll('.surplus-env-check').forEach((chk) => {
+          const isSameDest = chk.dataset.surplusEnv === destId;
+          chk.disabled = isSameDest;
+          if (isSameDest) chk.checked = false;
+          if (chk.checked) total += parseFloat(chk.dataset.surplusAmt) || 0;
+        });
+        document.getElementById('surplus-total-preview').textContent = fmt(total);
+      }
+
+      function openSpendModal(preselectEnvId = 'sts', editActId = null) {
+        populateEnvelopeSelects();
+        editingSpendActId = editActId;
+        lastAutoFilledSpendDesc = '';
+        const act = editActId ? state.activities.find((a) => a.id === editActId) : null;
+        if (act) {
+          document.getElementById('spend-modal-title').textContent = 'Edit Spending';
+          document.getElementById('spend-submit-btn').textContent = 'Save Changes';
+          const envId = (act.meta && act.meta.envelopeId) || act.envelopeId || 'sts';
+          document.getElementById('spend-envelope').value = envId;
+          document.getElementById('spend-desc').value = act.desc || '';
+          document.getElementById('spend-amount').value = Math.abs(act.meta ? Number(act.meta.amount) : Number(act.amount) || 0).toFixed(2);
+          document.getElementById('spend-date').value = act.date || todayISO();
+          const method = (act.meta && act.meta.method) || act.method || 'bank';
+          const radio = document.querySelector(`input[name="spend-method"][value="${method}"]`);
+          if (radio) radio.checked = true;
+        } else {
+          document.getElementById('spend-modal-title').textContent = 'Log Spending';
+          document.getElementById('spend-submit-btn').textContent = 'Record Expense';
+          document.getElementById('spend-desc').value = '';
+          document.getElementById('spend-amount').value = '';
+          document.getElementById('spend-date').value = todayISO();
+          document.getElementById('spend-envelope').value = preselectEnvId;
+          if (preselectEnvId !== 'sts') {
+            applySpendEnvelopeAutofill(preselectEnvId, true);
+          }
+        }
+        renderFrequentSpendChips();
         openModal('modal-spend');
       }
 
@@ -2583,8 +3266,21 @@
       function refreshGroupDatalist() {
         const existing = new Set(['Housing & Bills', 'Daily Living', 'Savings & Buffers']);
         state.envelopes.forEach((e) => { if (e.group) existing.add(e.group); });
-        document.getElementById('env-group-options').innerHTML = [...existing]
-          .map((g) => `<option value="${escapeHTML(g)}"></option>`).join('');
+        const sel = document.getElementById('env-group');
+        sel.innerHTML = [...existing]
+          .map((g) => `<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`)
+          .join('') + `<option value="__custom__">+ Create New Group...</option>`;
+      }
+
+      function syncCustomGroupField() {
+        const isCustom = document.getElementById('env-group').value === '__custom__';
+        const wrap = document.getElementById('env-group-custom-wrap');
+        const input = document.getElementById('env-group-custom');
+        if (wrap) wrap.classList.toggle('hidden', !isCustom);
+        if (input) {
+          input.required = isCustom;
+          if (!isCustom) input.value = '';
+        }
       }
 
       function syncEnvelopeModalFields() {
@@ -2634,6 +3330,7 @@
           document.getElementById('env-target').value = env.target;
           document.getElementById('env-dueday').value = env.dueDay || '';
           document.getElementById('env-duedate').value = env.dueDate || '';
+          document.getElementById('env-note').value = env.note || '';
         } else {
           document.getElementById('modal-envelope-title').textContent = 'New Envelope';
           document.getElementById('env-name').value = '';
@@ -2644,7 +3341,10 @@
           document.getElementById('env-target').value = '';
           document.getElementById('env-dueday').value = '1';
           document.getElementById('env-duedate').value = '';
+          document.getElementById('env-note').value = '';
         }
+        document.getElementById('env-group-custom').value = '';
+        syncCustomGroupField();
         syncEnvelopeModalFields();
         openModal('modal-envelope');
       }
@@ -2669,6 +3369,12 @@
         const rawAmt = parseFloat(document.getElementById('autofund-amount').value) || 0;
         const clamped = Math.min(avail, Math.max(0, rawAmt));
         const { plan } = computeWaterfallPlan(clamped);
+        const actualSwept = plan.reduce((sum, item) => sum + item.add, 0);
+        const keepsSts = Math.max(0, avail - actualSwept);
+        const keepsEl = document.getElementById('autofund-keeps-sts');
+        if (keepsEl) {
+          keepsEl.innerHTML = `Keeps <strong class="text-emerald-400 tabular-nums">${fmt(keepsSts)}</strong> in Safe-to-Spend`;
+        }
         const container = document.getElementById('autofund-preview-list');
         if (!plan.length) {
           container.innerHTML = `<div class="p-4 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-gray-400 text-center">All envelopes are funded (including eligible 33% next-month buffers) or Safe-to-Spend is $0.</div>`;
@@ -2688,6 +3394,102 @@
             <span class="font-bold text-ember-400 tabular-nums">+${fmt(item.add)}</span>
           </div>
         `).join('');
+      }
+
+      function markEnvelopePaid(envId) {
+        const env = state.envelopes.find((x) => x.id === envId);
+        if (!env || env.type !== 'expense' || env.target <= 0 || env.funded < env.target) return;
+        const payAmt = Number(env.target);
+        const isOneTime = !isRepeatingExpense(env);
+        pushUndoSnapshot(`Marked "${env.name}" paid`);
+        state.balances.bank -= payAmt;
+        const removedSnapshot = isOneTime ? JSON.parse(JSON.stringify(env)) : null;
+        if (isOneTime) {
+          state.envelopes = state.envelopes.filter((x) => x.id !== envId);
+        } else {
+          env.funded = Math.max(0, Math.round((env.funded - payAmt) * 100) / 100);
+        }
+        state.activities.unshift({
+          id: uid(),
+          type: 'spend',
+          date: todayISO(),
+          desc: `${env.name} (Bill Paid)`,
+          amount: -payAmt,
+          method: 'bank',
+          envelopeId: env.id,
+          meta: { amount: payAmt, method: 'bank', envelopeId: env.id, paidOneTime: isOneTime, removedEnv: removedSnapshot },
+        });
+        state.isSample = false;
+        saveState(true);
+        renderAll();
+        showToast(
+          isOneTime
+            ? `Paid "${env.name}" (${fmt(payAmt)}) & cleared one-time bill.`
+            : `Marked "${env.name}" paid (${fmt(payAmt)}).`,
+          'success',
+          performUndo
+        );
+      }
+
+      function openReconcileModal() {
+        const fin = getFinancialSummary();
+        document.getElementById('reconcile-current').textContent = fmt(fin.totalBalance);
+        document.getElementById('reconcile-actual').value = fin.totalBalance.toFixed(2);
+        document.getElementById('reconcile-note').value = '';
+        updateReconcilePreview();
+        openModal('modal-reconcile');
+      }
+
+      function updateReconcilePreview() {
+        const fin = getFinancialSummary();
+        const actual = parseFloat(document.getElementById('reconcile-actual').value);
+        const el = document.getElementById('reconcile-delta-preview');
+        if (!Number.isFinite(actual)) {
+          el.textContent = '$0.00';
+          el.className = 'text-sm text-gray-300 tabular-nums';
+          return;
+        }
+        const delta = Math.round((actual - fin.totalBalance) * 100) / 100;
+        const sign = delta > 0 ? '+' : '';
+        el.textContent = `${sign}${fmt(delta)}`;
+        el.className = `text-sm font-bold tabular-nums ${delta > 0 ? 'text-emerald-400' : delta < 0 ? 'text-rose-400' : 'text-gray-300'}`;
+      }
+
+      function exportShiftsCSV() {
+        if (!state.shifts.length) {
+          showToast('No shifts logged yet to export.', 'error');
+          return;
+        }
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const header = ['Date', 'Shift Label', 'Hours', 'Hourly Wage', 'Base Pay', 'Cash Tips', 'Card Tips', 'Tip-Out', 'Net Tips', 'Total Net', 'Real $/hr', 'Notes'];
+        const sorted = [...state.shifts].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        const rows = sorted.map((sh) => {
+          const hrs = Number(sh.hours) || 0;
+          const wage = Number(sh.wage) || 0;
+          const base = hrs * wage;
+          const cash = Number(sh.cashTips) || 0;
+          const card = state.settings.showCardTips ? (Number(sh.cardTips) || 0) : 0;
+          const tipOut = state.settings.showTipOut ? (Number(sh.tipOut) || 0) : 0;
+          const netTips = cash + card - tipOut;
+          const totalNet = base + netTips;
+          const realHr = hrs > 0 ? totalNet / hrs : 0;
+          return [
+            sh.date, sh.label, hrs.toFixed(2), wage.toFixed(2), base.toFixed(2),
+            cash.toFixed(2), card.toFixed(2), tipOut.toFixed(2), netTips.toFixed(2),
+            totalNet.toFixed(2), realHr.toFixed(2), sh.note || ''
+          ].map(esc).join(',');
+        });
+        const csv = [header.map(esc).join(','), ...rows].join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `budgeting-tip-tracker-shifts-${todayISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Exported ${sorted.length} shift${sorted.length === 1 ? '' : 's'} to CSV.`);
       }
 
       function renderSettingsPickers() {
@@ -2712,6 +3514,9 @@
         document.getElementById('set-show-tipout').checked = !!state.settings.showTipOut;
         document.getElementById('set-show-goal').checked = !!state.settings.showHourlyGoal;
         document.getElementById('set-goal-input-wrap').classList.toggle('hidden', !state.settings.showHourlyGoal);
+        document.getElementById('set-enable-tax').checked = !!state.settings.enableTaxSetAside;
+        document.getElementById('set-tax-pct').value = Number(state.settings.taxSetAsidePct) || 18;
+        document.getElementById('set-tax-pct-wrap').classList.toggle('hidden', !state.settings.enableTaxSetAside);
         document.getElementById('set-local-autobackup').checked = !!state.settings.localAutoBackup;
         const vBadge = document.getElementById('settings-version-badge');
         const vFooter = document.getElementById('settings-version-footer');
@@ -2756,15 +3561,113 @@
         document.getElementById('btn-open-shift-header').addEventListener('click', () => openShiftModal());
         document.getElementById('btn-hero-shift').addEventListener('click', () => openShiftModal());
         document.getElementById('btn-tips-log').addEventListener('click', () => openShiftModal());
+        document.getElementById('btn-hero-income').addEventListener('click', () => openIncomeModal());
+        document.getElementById('btn-act-income').addEventListener('click', () => openIncomeModal());
         document.getElementById('btn-hero-spend').addEventListener('click', () => openSpendModal('sts'));
         document.getElementById('btn-act-spend').addEventListener('click', () => openSpendModal('sts'));
         document.getElementById('btn-hero-move').addEventListener('click', () => openMoveModal('sts'));
         document.getElementById('btn-act-move').addEventListener('click', () => openMoveModal('sts'));
         document.getElementById('btn-hero-autofund').addEventListener('click', () => openAutoFundModal());
+        document.getElementById('btn-env-sweep-surplus').addEventListener('click', openSurplusModal);
         document.getElementById('btn-env-autofund').addEventListener('click', () => openAutoFundModal());
         document.getElementById('btn-env-new').addEventListener('click', () => openEnvelopeModal(''));
+        document.getElementById('env-upcoming-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-fund-env]');
+          if (btn) openMoveModal('sts', btn.dataset.fundEnv);
+        });
+        document.getElementById('spend-presets-list').addEventListener('click', (e) => {
+          const chip = e.target.closest('[data-spend-chip-desc]');
+          if (!chip) return;
+          const envId = chip.dataset.spendChipEnv || 'sts';
+          const envSel = document.getElementById('spend-envelope');
+          if ([...envSel.options].some((o) => o.value === envId)) envSel.value = envId;
+          document.getElementById('spend-desc').value = chip.dataset.spendChipDesc;
+          document.getElementById('spend-amount').focus();
+        });
+        document.getElementById('surplus-dest').addEventListener('change', updateSurplusTotalPreview);
+        document.getElementById('surplus-env-list').addEventListener('change', updateSurplusTotalPreview);
+        document.getElementById('btn-surplus-confirm').addEventListener('click', () => {
+          const destId = document.getElementById('surplus-dest').value || 'sts';
+          const checked = [...document.querySelectorAll('.surplus-env-check:checked')];
+          if (!checked.length) {
+            showToast('Select at least one envelope to sweep.', 'error');
+            return;
+          }
+          const sources = [];
+          let total = 0;
+          checked.forEach((chk) => {
+            const env = state.envelopes.find((x) => x.id === chk.dataset.surplusEnv);
+            if (env && env.id !== destId && env.funded > 0.009) {
+              const amt = Math.round(env.funded * 100) / 100;
+              sources.push({ id: env.id, name: env.name, amount: amt });
+              total = Math.round((total + amt) * 100) / 100;
+            }
+          });
+          if (total <= 0) return;
+          pushUndoSnapshot(`Swept ${fmt(total)} surplus`);
+          sources.forEach((src) => {
+            const env = state.envelopes.find((x) => x.id === src.id);
+            if (env) env.funded = 0;
+          });
+          if (destId !== 'sts') {
+            const dEnv = state.envelopes.find((x) => x.id === destId);
+            if (dEnv) dEnv.funded = Math.round((dEnv.funded + total) * 100) / 100;
+          }
+          state.activities.unshift({
+            id: uid(),
+            type: 'transfer',
+            date: todayISO(),
+            desc: `Surplus Sweep (${sources.length} envelope${sources.length > 1 ? 's' : ''}) → ${getEnvelopeName(destId)}`,
+            amount: total,
+            method: 'internal',
+            envelopeId: destId,
+            meta: { isSurplusSweep: true, sources, destId, total },
+          });
+          saveState(true);
+          closeModal('modal-surplus');
+          renderAll();
+          showToast(`Swept ${fmt(total)} into ${getEnvelopeName(destId)}.`, 'success', performUndo);
+        });
         document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
         document.getElementById('btn-act-undo').addEventListener('click', performUndo);
+        document.getElementById('btn-hero-reconcile').addEventListener('click', openReconcileModal);
+        document.getElementById('btn-tips-export-csv').addEventListener('click', exportShiftsCSV);
+        document.getElementById('btn-settings-export-csv').addEventListener('click', exportShiftsCSV);
+        document.getElementById('btn-settings-reconcile').addEventListener('click', () => {
+          closeModal('modal-settings');
+          openReconcileModal();
+        });
+        document.getElementById('reconcile-actual').addEventListener('input', updateReconcilePreview);
+        document.getElementById('form-reconcile').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fin = getFinancialSummary();
+          const actual = parseFloat(document.getElementById('reconcile-actual').value);
+          if (!Number.isFinite(actual)) return;
+          const delta = Math.round((actual - fin.totalBalance) * 100) / 100;
+          if (Math.abs(delta) < 0.005) {
+            closeModal('modal-reconcile');
+            showToast('Balance already matches!');
+            return;
+          }
+          const note = document.getElementById('reconcile-note').value.trim() || 'Balance Adjustment';
+          pushUndoSnapshot(`Balance adjustment (${delta > 0 ? '+' : ''}${fmt(delta)})`);
+          state.balances.bank += delta;
+          state.activities.unshift({
+            id: uid(),
+            type: delta >= 0 ? 'income' : 'spend',
+            date: todayISO(),
+            desc: note,
+            amount: delta,
+            method: 'bank',
+            envelopeId: 'sts',
+            meta: { isReconcile: true, delta, amount: Math.abs(delta), method: 'bank', envelopeId: 'sts', destId: 'sts' },
+          });
+          state.isSample = false;
+          saveState(true);
+          closeModal('modal-reconcile');
+          renderAll();
+          showToast(`Adjusted balance by ${delta > 0 ? '+' : ''}${fmt(delta)}.`, 'success', performUndo);
+        });
 
         // Auto-fill Spend description & full amount when choosing an envelope from the dropdown
         document.getElementById('spend-envelope').addEventListener('change', (e) => {
@@ -2825,6 +3728,11 @@
           renderActivity();
           if (window.lucide) window.lucide.createIcons();
         });
+        document.getElementById('activity-month-filter').addEventListener('change', (e) => {
+          actMonthFilter = e.target.value;
+          renderActivity();
+          if (window.lucide) window.lucide.createIcons();
+        });
 
         // Calendar Controls
         document.getElementById('cal-prev').addEventListener('click', () => {
@@ -2873,10 +3781,49 @@
             if (window.lucide) window.lucide.createIcons();
             return;
           }
+          const editBtn = e.target.closest('[data-edit-shift]');
+          if (editBtn) {
+            openShiftModal(null, editBtn.dataset.editShift);
+            return;
+          }
           const delBtn = e.target.closest('[data-delete-shift]');
           if (delBtn) {
             deleteShiftById(delBtn.dataset.deleteShift);
           }
+        });
+
+        // Shift Presets controls
+        document.getElementById('shift-presets-list').addEventListener('click', (e) => {
+          const applyBtn = e.target.closest('[data-apply-preset]');
+          if (applyBtn) {
+            const p = getShiftPresets().find((x) => x.id === applyBtn.dataset.applyPreset);
+            if (!p) return;
+            document.getElementById('shift-label').value = p.label;
+            document.getElementById('shift-hours').value = p.hours;
+            document.getElementById('shift-wage').value = p.wage;
+            updateShiftPreview();
+            return;
+          }
+          const remBtn = e.target.closest('[data-remove-preset]');
+          if (remBtn) {
+            state.shiftPresets = getShiftPresets().filter((x) => x.id !== remBtn.dataset.removePreset);
+            saveState();
+            renderShiftPresets();
+          }
+        });
+        document.getElementById('btn-save-shift-preset').addEventListener('click', () => {
+          const label = document.getElementById('shift-label').value.trim();
+          const hours = parseFloat(document.getElementById('shift-hours').value) || 0;
+          const wage = parseFloat(document.getElementById('shift-wage').value);
+          if (!label || hours <= 0) {
+            showToast('Enter a Shift Label and Hours first to save a preset.', 'error');
+            return;
+          }
+          const presets = getShiftPresets();
+          presets.push({ id: uid(), label, hours, wage: Number.isFinite(wage) ? wage : (Number(state.settings.defaultWage) || 2.13) });
+          saveState();
+          renderShiftPresets();
+          showToast(`Saved preset "${label} · ${hours}h".`);
         });
 
         // Shift live preview
@@ -2884,11 +3831,10 @@
           document.getElementById(id).addEventListener('input', updateShiftPreview);
         });
 
-        // Submit Shift
+        // Submit Shift (Create or Edit)
         document.getElementById('form-shift').addEventListener('submit', (e) => {
           e.preventDefault();
-          const shift = {
-            id: uid(),
+          const shiftData = {
             date: document.getElementById('shift-date').value || todayISO(),
             label: document.getElementById('shift-label').value.trim() || 'Shift',
             hours: parseFloat(document.getElementById('shift-hours').value) || 0,
@@ -2896,45 +3842,184 @@
             cashTips: parseFloat(document.getElementById('shift-cash').value) || 0,
             cardTips: state.settings.showCardTips ? (parseFloat(document.getElementById('shift-card').value) || 0) : 0,
             tipOut: state.settings.showTipOut ? (parseFloat(document.getElementById('shift-tipout').value) || 0) : 0,
+            note: document.getElementById('shift-note').value.trim(),
           };
-          if (shift.hours <= 0) {
+          if (shiftData.hours <= 0) {
             showToast('Enter hours worked greater than 0.', 'error');
             return;
           }
-          state.lastShift = { label: shift.label, hours: shift.hours, wage: shift.wage };
 
-          const net = calcShiftNet(shift);
-          const cashNet = Math.max(0, shift.cashTips - shift.tipOut);
-          const bankNet = net - cashNet;
-          state.balances.cash += cashNet;
-          state.balances.bank += bankNet;
+          const newNet = calcShiftNet(shiftData);
+          const newCashNet = Math.max(0, shiftData.cashTips - shiftData.tipOut);
+          const newBankNet = newNet - newCashNet;
+
+          if (editingShiftId) {
+            const existing = state.shifts.find((x) => x.id === editingShiftId);
+            if (existing) {
+              pushUndoSnapshot(`Edited shift "${existing.label}"`);
+              const oldNet = calcShiftNet(existing);
+              const oldCashNet = Math.max(0, (Number(existing.cashTips) || 0) - (state.settings.showTipOut ? (Number(existing.tipOut) || 0) : 0));
+              const oldBankNet = oldNet - oldCashNet;
+              state.balances.cash = Math.max(0, state.balances.cash + (newCashNet - oldCashNet));
+              state.balances.bank += (newBankNet - oldBankNet);
+              Object.assign(existing, shiftData);
+              const linkedAct = state.activities.find((a) => a.type === 'shift' && a.shiftId === existing.id);
+              if (linkedAct) {
+                linkedAct.date = existing.date;
+                linkedAct.desc = `${existing.label} (${existing.hours}h · ${fmt(calcShiftHourly(existing))}/hr)`;
+                linkedAct.amount = newNet;
+                linkedAct.method = newCashNet > 0 && newBankNet > 0 ? 'mixed' : newCashNet > 0 ? 'cash' : 'bank';
+                linkedAct.meta = { cashNet: newCashNet, bankNet: newBankNet };
+              }
+              editingShiftId = null;
+              saveState(true);
+              closeModal('modal-shift');
+              renderAll();
+              showToast(`Updated shift (${fmt(newNet)} · ${fmt(calcShiftHourly(existing))}/hr).`, 'success', performUndo);
+              return;
+            }
+            editingShiftId = null;
+          }
+
+          const shift = Object.assign({ id: uid() }, shiftData);
+          state.lastShift = { label: shift.label, hours: shift.hours, wage: shift.wage };
+          state.balances.cash += newCashNet;
+          state.balances.bank += newBankNet;
           state.shifts.push(shift);
           state.activities.unshift({
             id: uid(),
             type: 'shift',
             date: shift.date,
             desc: `${shift.label} (${shift.hours}h · ${fmt(calcShiftHourly(shift))}/hr)`,
-            amount: net,
-            method: cashNet > 0 && bankNet > 0 ? 'mixed' : cashNet > 0 ? 'cash' : 'bank',
+            amount: newNet,
+            method: newCashNet > 0 && newBankNet > 0 ? 'mixed' : newCashNet > 0 ? 'cash' : 'bank',
             envelopeId: 'sts',
             shiftId: shift.id,
-            meta: { cashNet, bankNet },
+            meta: { cashNet: newCashNet, bankNet: newBankNet },
           });
+          let taxMoved = 0;
+          if (state.settings.enableTaxSetAside && document.getElementById('shift-tax-check').checked) {
+            const taxAmt = calcShiftTaxSuggestion(shift);
+            if (taxAmt > 0) {
+              let taxEnv = state.envelopes.find((x) => x.name.toLowerCase() === 'taxes');
+              if (!taxEnv) {
+                taxEnv = { id: uid(), name: 'Taxes', group: 'Savings & Buffers', type: 'goal', recurring: false, priority: 3, target: 1000, funded: 0, dueDay: null, dueDate: null, note: 'Estimated tip taxes' };
+                state.envelopes.push(taxEnv);
+              }
+              taxEnv.funded = Math.round((taxEnv.funded + taxAmt) * 100) / 100;
+              taxMoved = taxAmt;
+              state.activities.unshift({
+                id: uid(),
+                type: 'transfer',
+                date: shift.date,
+                desc: `Estimated Tax Set-Aside (${state.settings.taxSetAsidePct || 18}%) → Taxes`,
+                amount: taxAmt,
+                method: 'internal',
+                envelopeId: taxEnv.id,
+                meta: { fromId: 'sts', toId: taxEnv.id, amount: taxAmt, linkedShiftId: shift.id },
+              });
+            }
+          }
+
           state.isSample = false;
           saveState(true);
           closeModal('modal-shift');
           renderAll();
-          showToast(`Logged ${fmt(net)} (${fmt(calcShiftHourly(shift))}/hr)!`);
+          showToast(taxMoved > 0
+            ? `Logged ${fmt(newNet)} (${fmt(calcShiftHourly(shift))}/hr) · Set aside ${fmt(taxMoved)} for Taxes.`
+            : `Logged ${fmt(newNet)} (${fmt(calcShiftHourly(shift))}/hr)!`);
 
           if (document.getElementById('shift-autofund-check').checked) {
             const fin = getFinancialSummary();
-            if (fin.totalNeededWithPreemptive > 0 && fin.safeToSpend > 0) {
-              openAutoFundModal(Math.min(net, fin.safeToSpend), shift.id);
+            const remainingShiftNet = Math.max(0, newNet - taxMoved);
+            if (fin.totalNeededWithPreemptive > 0 && fin.safeToSpend > 0 && remainingShiftNet > 0) {
+              openAutoFundModal(Math.min(remainingShiftNet, fin.safeToSpend), shift.id);
             }
           }
         });
 
-        // Submit Spend
+        // Add Cash / Extra Income Modal Controls
+        document.querySelectorAll('.income-source-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            document.getElementById('income-desc').value = chip.dataset.incomeChip;
+            document.getElementById('income-desc').focus();
+          });
+        });
+        document.getElementById('income-dest').addEventListener('change', (e) => {
+          const isSts = e.target.value === 'sts';
+          document.getElementById('income-autofund-wrap').classList.toggle('hidden', !isSts);
+        });
+        document.getElementById('form-income').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const date = document.getElementById('income-date').value || todayISO();
+          const amt = parseFloat(document.getElementById('income-amount').value) || 0;
+          const desc = document.getElementById('income-desc').value.trim();
+          const destId = document.getElementById('income-dest').value || 'sts';
+          if (amt <= 0 || !desc) return;
+
+          if (editingIncomeActId) {
+            const existing = state.activities.find((a) => a.id === editingIncomeActId);
+            if (existing) {
+              pushUndoSnapshot(`Edited "${existing.desc}"`);
+              const oldAmt = Math.abs(existing.meta ? Number(existing.meta.amount) : Number(existing.amount)) || 0;
+              const oldDest = (existing.meta && existing.meta.destId) || existing.envelopeId || 'sts';
+              state.balances.cash = Math.max(0, state.balances.cash - oldAmt) + amt;
+              if (oldDest !== 'sts') {
+                const oldEnv = state.envelopes.find((x) => x.id === oldDest);
+                if (oldEnv) oldEnv.funded = Math.max(0, oldEnv.funded - oldAmt);
+              }
+              if (destId !== 'sts') {
+                const newEnv = state.envelopes.find((x) => x.id === destId);
+                if (newEnv) newEnv.funded += amt;
+              }
+              existing.date = date;
+              existing.desc = desc;
+              existing.amount = amt;
+              existing.envelopeId = destId;
+              existing.meta = { amount: amt, destId };
+              editingIncomeActId = null;
+              saveState(true);
+              closeModal('modal-income');
+              renderAll();
+              showToast(`Updated "${desc}" (${fmt(amt)}).`, 'success', performUndo);
+              return;
+            }
+            editingIncomeActId = null;
+          }
+
+          state.balances.cash += amt;
+          if (destId !== 'sts') {
+            const env = state.envelopes.find((x) => x.id === destId);
+            if (env) env.funded += amt;
+          }
+
+          const actId = uid();
+          state.activities.unshift({
+            id: actId,
+            type: 'income',
+            date,
+            desc,
+            amount: amt,
+            method: 'cash',
+            envelopeId: destId,
+            meta: { amount: amt, destId },
+          });
+
+          const wantsAutofund = destId === 'sts' && document.getElementById('income-autofund-check').checked;
+          saveState(true);
+          closeModal('modal-income');
+          renderAll();
+          showToast(`Added ${fmt(amt)} (${desc}) to ${getEnvelopeName(destId)}.`);
+
+          if (wantsAutofund) {
+            const fin = getFinancialSummary();
+            if (fin.totalNeededWithPreemptive > 0 && fin.safeToSpend > 0) {
+              openAutoFundModal(amt, actId);
+            }
+          }
+        });
+
+        // Submit Spend (Create or Edit)
         document.getElementById('form-spend').addEventListener('submit', (e) => {
           e.preventDefault();
           const desc = document.getElementById('spend-desc').value.trim();
@@ -2943,6 +4028,41 @@
           const envId = document.getElementById('spend-envelope').value;
           const method = document.querySelector('input[name="spend-method"]:checked').value;
           if (!desc || amt <= 0) return;
+
+          if (editingSpendActId) {
+            const existing = state.activities.find((a) => a.id === editingSpendActId);
+            if (existing) {
+              pushUndoSnapshot(`Edited "${existing.desc}"`);
+              const oldAmt = Math.abs(existing.meta ? Number(existing.meta.amount) : Number(existing.amount)) || 0;
+              const oldMethod = (existing.meta && existing.meta.method) || existing.method || 'bank';
+              const oldEnvId = (existing.meta && existing.meta.envelopeId) || existing.envelopeId || 'sts';
+              if (oldMethod === 'cash') state.balances.cash += oldAmt;
+              else state.balances.bank += oldAmt;
+              if (oldEnvId !== 'sts') {
+                const oldEnv = state.envelopes.find((x) => x.id === oldEnvId);
+                if (oldEnv) oldEnv.funded += oldAmt;
+              }
+              if (method === 'cash') state.balances.cash -= amt;
+              else state.balances.bank -= amt;
+              if (envId !== 'sts') {
+                const newEnv = state.envelopes.find((x) => x.id === envId);
+                if (newEnv) newEnv.funded = Math.max(0, newEnv.funded - amt);
+              }
+              existing.date = date;
+              existing.desc = desc;
+              existing.amount = -amt;
+              existing.method = method;
+              existing.envelopeId = envId;
+              existing.meta = { amount: amt, method, envelopeId: envId };
+              editingSpendActId = null;
+              saveState(true);
+              closeModal('modal-spend');
+              renderAll();
+              showToast(`Updated "${desc}" (${fmt(amt)}).`, 'success', performUndo);
+              return;
+            }
+            editingSpendActId = null;
+          }
 
           if (method === 'cash') state.balances.cash -= amt;
           else state.balances.bank -= amt;
@@ -3024,7 +4144,13 @@
           showToast(`Moved ${fmt(amt)} to ${getEnvelopeName(toId)}.`);
         });
 
-        // Envelope Type & Repeating toggles
+        // Envelope Group, Type & Repeating toggles
+        document.getElementById('env-group').addEventListener('change', () => {
+          syncCustomGroupField();
+          if (document.getElementById('env-group').value === '__custom__') {
+            document.getElementById('env-group-custom').focus();
+          }
+        });
         document.getElementById('env-type').addEventListener('change', () => {
           if (document.getElementById('env-type').value === 'goal') {
             document.getElementById('env-priority').value = '3';
@@ -3038,13 +4164,17 @@
           e.preventDefault();
           const editId = document.getElementById('env-edit-id').value;
           const name = document.getElementById('env-name').value.trim();
-          const group = document.getElementById('env-group').value.trim() || 'General';
+          const groupSelectVal = document.getElementById('env-group').value;
+          const group = (groupSelectVal === '__custom__'
+            ? document.getElementById('env-group-custom').value.trim()
+            : groupSelectVal.trim()) || 'General';
           const type = document.getElementById('env-type').value;
           const recurring = type === 'expense' ? !!document.getElementById('env-recurring').checked : false;
           const priority = parseInt(document.getElementById('env-priority').value, 10) || 2;
           const target = parseFloat(document.getElementById('env-target').value) || 0;
           const dueVal = parseInt(document.getElementById('env-dueday').value, 10);
           const dueDate = document.getElementById('env-duedate').value || null;
+          const note = document.getElementById('env-note').value.trim();
           const dueDay = type === 'expense' && recurring
             ? (dueVal >= 1 && dueVal <= 31 ? dueVal : (dueDate ? parseISO(dueDate).getDate() : null))
             : null;
@@ -3061,10 +4191,11 @@
               env.target = target;
               env.dueDay = dueDay;
               env.dueDate = dueDate;
+              env.note = note;
             }
             showToast(`Updated "${name}".`);
           } else {
-            state.envelopes.push({ id: uid(), name, group, type, recurring, priority, target, funded: 0, dueDay, dueDate });
+            state.envelopes.push({ id: uid(), name, group, type, recurring, priority, target, funded: 0, dueDay, dueDate, note });
             showToast(`Created envelope "${name}".`);
           }
           saveState(true);
@@ -3078,6 +4209,16 @@
           const fin = getFinancialSummary();
           document.getElementById('autofund-amount').value = Math.min(Math.max(0, fin.safeToSpend), fin.totalNeededWithPreemptive).toFixed(2);
           renderAutoFundPreview();
+        });
+        document.querySelectorAll('.autofund-pct-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const fin = getFinancialSummary();
+            const avail = Math.max(0, fin.safeToSpend);
+            const pct = parseFloat(chip.dataset.autofundPct) || 1;
+            const target = Math.min(avail * pct, fin.totalNeededWithPreemptive);
+            document.getElementById('autofund-amount').value = target.toFixed(2);
+            renderAutoFundPreview();
+          });
         });
         document.getElementById('btn-autofund-confirm').addEventListener('click', () => {
           const fin = getFinancialSummary();
@@ -3127,6 +4268,8 @@
             if (window.lucide) window.lucide.createIcons();
             return;
           }
+          const paidBtn = e.target.closest('[data-mark-paid-env]');
+          if (paidBtn) { markEnvelopePaid(paidBtn.dataset.markPaidEnv); return; }
           const fundBtn = e.target.closest('[data-fund-env]');
           if (fundBtn) { openMoveModal('sts', fundBtn.dataset.fundEnv); return; }
           const spendBtn = e.target.closest('[data-spend-env]');
@@ -3145,8 +4288,17 @@
           }
         });
 
-        // Delegated delete activity
+        // Delegated edit & delete activity
         document.getElementById('activity-full-list').addEventListener('click', (e) => {
+          const editBtn = e.target.closest('[data-edit-activity]');
+          if (editBtn) {
+            const act = state.activities.find((a) => a.id === editBtn.dataset.editActivity);
+            if (!act) return;
+            if (act.type === 'shift' && act.shiftId) openShiftModal(null, act.shiftId);
+            else if (act.type === 'income') openIncomeModal(act.id);
+            else if (act.type === 'spend') openSpendModal('sts', act.id);
+            return;
+          }
           const btn = e.target.closest('[data-delete-activity]');
           if (!btn) return;
           deleteActivityById(btn.dataset.deleteActivity);
@@ -3189,6 +4341,12 @@
           saveState();
           renderAll();
         });
+        document.getElementById('set-enable-tax').addEventListener('change', (e) => {
+          state.settings.enableTaxSetAside = e.target.checked;
+          document.getElementById('set-tax-pct-wrap').classList.toggle('hidden', !e.target.checked);
+          saveState();
+          renderAll();
+        });
 
         // Settings: Tracking Form
         document.getElementById('form-settings').addEventListener('submit', (e) => {
@@ -3198,6 +4356,8 @@
           state.settings.showCardTips = document.getElementById('set-show-card').checked;
           state.settings.showTipOut = document.getElementById('set-show-tipout').checked;
           state.settings.showHourlyGoal = document.getElementById('set-show-goal').checked;
+          state.settings.enableTaxSetAside = document.getElementById('set-enable-tax').checked;
+          state.settings.taxSetAsidePct = Math.min(50, Math.max(1, parseInt(document.getElementById('set-tax-pct').value, 10) || 18));
           saveState();
           renderAll();
           showToast('Tracking preferences saved.');
@@ -3263,6 +4423,8 @@
         bindEvents();
         renderAll();
       });
+    })();
+  </script>
 
       // ---------- PWA Service Worker & Install Prompt ----------
       let deferredInstallPrompt = null;
@@ -3292,7 +4454,7 @@
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/Budgeting-and-Tip-Tracker/sw.js?v=6', { scope: '/Budgeting-and-Tip-Tracker/' }).catch(() => {});
+          navigator.serviceWorker.register('/Budgeting-and-Tip-Tracker/sw.js?v=11', { scope: '/Budgeting-and-Tip-Tracker/' }).catch(() => {});
         });
       }
     })();
