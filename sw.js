@@ -1,11 +1,11 @@
-const CACHE_NAME = 'budgeting-tip-tracker-v2';
+const CACHE_NAME = 'budgeting-tip-tracker-v3';
 const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png'
+  '/Budgeting-and-Tip-Tracker/',
+  '/Budgeting-and-Tip-Tracker/index.html',
+  '/Budgeting-and-Tip-Tracker/manifest.json',
+  '/Budgeting-and-Tip-Tracker/icon-192.png',
+  '/Budgeting-and-Tip-Tracker/icon-512.png',
+  '/Budgeting-and-Tip-Tracker/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -21,7 +21,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key.startsWith('budgeting-tip-tracker-') && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -37,10 +37,10 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put('/Budgeting-and-Tip-Tracker/index.html', copy));
           return res;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => caches.match('/Budgeting-and-Tip-Tracker/index.html'))
     );
     return;
   }

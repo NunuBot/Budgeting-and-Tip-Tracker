@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Budget &amp; Tips" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="/Budgeting-and-Tip-Tracker/manifest.json?v=3" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>Budgeting and Tip Tracker</title>
@@ -3126,7 +3126,7 @@
 
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('/Budgeting-and-Tip-Tracker/sw.js?v=3', { scope: '/Budgeting-and-Tip-Tracker/' }).catch(() => {});
         });
       }
     })();
