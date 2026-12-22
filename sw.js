@@ -1,4 +1,4 @@
-const CACHE_NAME = 'budgeting-tip-tracker-v5';
+const CACHE_NAME = 'budgeting-tip-tracker-v6';
 const CORE_ASSETS = [
   '/Budgeting-and-Tip-Tracker/',
   '/Budgeting-and-Tip-Tracker/index.html',
