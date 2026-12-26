@@ -1,62 +1,40 @@
-const CACHE_NAME = 'budgeting-tip-tracker-v11';
-const CORE_ASSETS = [
-  '/Budgeting-and-Tip-Tracker/',
-  '/Budgeting-and-Tip-Tracker/index.html',
-  '/Budgeting-and-Tip-Tracker/manifest.json',
-  '/Budgeting-and-Tip-Tracker/icon-192.png',
-  '/Budgeting-and-Tip-Tracker/icon-512.png',
-  '/Budgeting-and-Tip-Tracker/icon-maskable-512.png'
+const CACHE_NAME = 'planner-pwa-v146';
+const APP_SHELL = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(CORE_ASSETS.map((url) => cache.add(url))))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith('budgeting-tip-tracker-') && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/Budgeting-and-Tip-Tracker/index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('/Budgeting-and-Tip-Tracker/index.html'))
-    );
-    return;
-  }
-
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req)
-        .then((res) => {
-          if (res && (res.status === 200 || res.type === 'opaque')) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request)
+        .then((response) => {
+          if (response && (response.status === 200 || response.type === 'opaque')) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
-          return res;
+          return response;
         })
-        .catch(() => cached);
-      return cached || fetchPromise;
+        .catch(() => cached || caches.match('./index.html'));
+      return cached || networkFetch;
     })
   );
 });
